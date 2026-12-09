@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INSE FR ANG 🔥 - Cours, PDF, Vidéos</title>
+<meta name="description" content="Rejoins INSE FR ANG ! Tous les cours, PDF, vidéos 10 à 20 Méga.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="INSE FR ANG 🔥 - Rejoins-nous !">
+<meta property="og:description" content="Tous les cours, PDF, vidéos 10 à 20 Méga. Crée ton compte avec ton numéro et ton code secret INSE2026.">
+<meta property="og:url" content="https://josesenam0-web.github.io/INSE-FR-ANG-/">
+<meta property="og:image" content="https://res.cloudinary.com/o9dtboxh/image/upload/v1796847826/IMG-20261209-WA0552.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="INSE FR ANG 🔥 - Rejoins-nous !">
+<meta name="twitter:description" content="Tous les cours, PDF, vidéos 10 à 20 Méga.">
+<meta name="twitter:image" content="https://res.cloudinary.com/o9dtboxh/image/upload/v1796847826/IMG-20261209-WA0552.jpg">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:Arial,sans-serif;color:white;
+  /* FOND CORRIGÉ : voile + photo ensemble, pas de ::before qui cache */
+  background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url('https://res.cloudinary.com/o9dtboxh/image/upload/v1796847826/IMG-20261209-WA0552.jpg');
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+  min-height:100vh;
+}
+header{background:rgba(30,41,59,0.95);padding:15px;text-align:center;position:sticky;top:0;z-index:10}
+h1{margin:0;color:#facc15} .sub{color:#e2e8f0;font-size:13px}
+.container{max-width:480px;margin:auto;padding:15px;position:relative;z-index:2}
+.card{background:rgba(30,41,59,0.95);padding:16px;border-radius:14px;margin-bottom:15px}
+input{width:100%;padding:12px;margin:7px 0;border-radius:10px;border:none;background:#0f172a;color:white}
+button{width:100%;padding:12px;border:none;border-radius:10px;background:#facc15;font-weight:bold;cursor:pointer;margin-top:8px}
+button.green{background:#22c55e} button.red{background:#ef4444;color:white} button.gray{background:#334155;color:white}
+.doc{background:#0f172a;padding:12px;border-radius:10px;margin-top:10px}
+.small{font-size:12px;color:#cbd5e1}
+.hidden{display:none}
+progress{width:100%;margin-top:8px}
+</style>
+</head>
+<body>
+<header><h1>INSE FR ANG 🔥</h1><div class="sub">Cours, PDF, Vidéos 10 à 20 Méga</div></header>
+<div class="container">
+<div id="authBox" class="card">
+<h2>Se Connecter / Créer un Compte</h2>
+<input id="nom" placeholder="Ton prénom / pseudo">
+<input id="numero" placeholder="Ton numéro (ex: 70737259)">
+<input id="pass" type="password" placeholder="Mot de passe (min 6 caractères)">
+<input id="codeSecret" placeholder="Code secret">
+<button onclick="inscrire()">Créer un Compte</button>
+<button class="gray" onclick="connecter()">Se Connecter</button>
+<p id="msg" style="color:#f87171"></p>
+</div>
+<div id="dashBox" class="card hidden">
+<h2>Bienvenue, <span id="userName"></span> 👋</h2>
+<p class="small">Numéro : <span id="userNum"></span> | <span id="userRole"></span></p>
+<button class="red" onclick="deconnecter()">Se Déconnecter</button>
+<div id="adminBox" class="hidden" style="margin-top:15px;border-top:1px solid #334155;padding-top:10px">
+<h3>🛡️ Panneau Admin</h3>
+<h4>⏳ En attente de validation</h4><div id="attenteList"></div>
+<h4 style="margin-top:15px">👥 Tous les membres qui ont adhéré</h4><div id="membresList"></div>
+</div>
+<h3 style="margin-top:20px">Ajouter un document - 10 à 20 Méga</h3>
+<p class="small">PDF, Vidéo, Photo. Choisis ton fichier direct.</p>
+<input type="file" id="fichier">
+<input id="titreDoc" placeholder="Nom du document">
+<button class="green" onclick="ajouterDoc()">Envoyer le fichier</button>
+<progress id="prog" value="0" max="100" class="hidden"></progress>
+<p id="uploadMsg" class="small"></p>
+<h3 style="margin-top:20px">Documents de tout le monde</h3>
+<div id="docsList"></div>
+</div>
+</div>
+<script>
+const CODE_SECRET = "INSE2026";
+const ADMIN_NUM = "70737259";
+const CLOUD_NAME = "o9dtboxh";
+const UPLOAD_PRESET = "inse-upload";
+const firebaseConfig = {
+  apiKey: "AIzaSyB4Y31ltmQFmw9ZSrcftAv5puVX5CvLQqA",
+  authDomain: "inse-fr-ang-d20d3.firebaseapp.com",
+  projectId: "inse-fr-ang-d20d3",
+  storageBucket: "inse-fr-ang-d20d3.firebasestorage.app",
+  messagingSenderId: "1034560533477",
+  appId: "1:1034560533477:web:5c2d5eee8472613317750c"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+let currentUserDoc = null;
+function emailFromNum(num){ return num + "@inse.local"; }
+function corrigerLien(url){
+  if(!url) return url;
+  let u = url;
+  if(u.includes(".pdf") || u.includes(".doc") || u.includes(".zip")){
+    u = u.replace("/image/upload/", "/raw/upload/");
+  }
+  return u;
+}
+async function inscrire(){
+  let nom=document.getElementById("nom").value.trim();
+  let num=document.getElementById("numero").value.trim();
+  let pass=document.getElementById("pass").value.trim();
+  let code=document.getElementById("codeSecret").value.trim();
+  let msg=document.getElementById("msg");
+  if(!nom||!num||!pass){msg.innerText="Remplis tout !";return;}
+  if(pass.length<6){msg.innerText="Mot de passe min 6 caractères.";return;}
+  if(code!==CODE_SECRET){msg.innerText="❌ Code secret faux !";return;}
+  try{
+    let cred = await auth.createUserWithEmailAndPassword(emailFromNum(num), pass);
+    let isAdmin = (num===ADMIN_NUM);
+    await db.collection("users").doc(cred.user.uid).set({nom, numero:num, statut:isAdmin?"valide":"attente", created:new Date().toISOString()});
+    msg.style.color="#22c55e";
+    msg.innerText = isAdmin ? "Compte Admin créé ! Connecte-toi." : "Compte créé ! En attente de validation.";
+    await auth.signOut();
+  }catch(e){ msg.innerText="Erreur: "+e.message; }
+}
+async function connecter(){
+  let num=document.getElementById("numero").value.trim();
+  let pass=document.getElementById("pass").value.trim();
+  let msg=document.getElementById("msg");
+  try{
+    let cred = await auth.signInWithEmailAndPassword(emailFromNum(num), pass);
+    let doc = await db.collection("users").doc(cred.user.uid).get();
+    if(!doc.exists){ msg.innerText="Compte introuvable."; return; }
+    if(doc.data().statut!=="valide"){ msg.innerText="⏳ En attente de validation."; await auth.signOut(); return; }
+    currentUserDoc = {uid: cred.user.uid, ...doc.data()};
+    afficher();
+  }catch(e){ msg.innerText="Numéro ou mot de passe faux."; }
+}
+async function afficher(){
+  if(!currentUserDoc) return;
+  document.getElementById("authBox").classList.add("hidden");
+  document.getElementById("dashBox").classList.remove("hidden");
+  document.getElementById("userName").innerText=currentUserDoc.nom;
+  document.getElementById("userNum").innerText=currentUserDoc.numero;
+  document.getElementById("userRole").innerText = currentUserDoc.numero===ADMIN_NUM ? "ADMIN" : "MEMBRE";
+  if(currentUserDoc.numero===ADMIN_NUM){
+    document.getElementById("adminBox").classList.remove("hidden");
+    let snap = await db.collection("users").where("statut","==","attente").get();
+    document.getElementById("attenteList").innerHTML = snap.empty ? "<p class='small'>Aucun en attente.</p>" : "";
+    snap.forEach(d=>{
+      let u=d.data();
+      document.getElementById("attenteList").innerHTML += `<div class="doc">${u.nom} - ${u.numero} <button class="green" onclick="valider('${d.id}')">Valider ✅</button> <button class="red" onclick="refuser('${d.id}')">Refuser ❌</button></div>`;
+    });
+    let snapMembres = await db.collection("users").where("statut","==","valide").get();
+    document.getElementById("membresList").innerHTML = snapMembres.empty ? "<p class='small'>Aucun membre.</p>" : "<p class='small'>Total : "+snapMembres.size+" membres</p>";
+    snapMembres.forEach(d=>{
+      let u=d.data();
+      document.getElementById("membresList").innerHTML += `<div class="doc">👤 ${u.nom} - ${u.numero} ${u.numero===ADMIN_NUM ? "(ADMIN)" : ""} <button class="red" onclick="supprimerMembre('${d.id}')">Supprimer</button></div>`;
+    });
+  }
+  let snapDocs = await db.collection("docs").orderBy("created","desc").limit(100).get();
+  document.getElementById("docsList").innerHTML = snapDocs.empty ? "<p class='small'>Aucun document.</p>" : "";
+  snapDocs.forEach(d=>{
+    let doc=d.data();
+    let lienCorrige = corrigerLien(doc.data);
+    document.getElementById("docsList").innerHTML += `<div class="doc"><b>${doc.titre}</b><br><span class="small">Par ${doc.auteur} - ${doc.date} - ${doc.taille}</span><br><a href="${lienCorrige}" target="_blank" download style="color:#60a5fa">📥 Télécharger / Ouvrir</a></div>`;
+  });
+}
+async function valider(uid){ await db.collection("users").doc(uid).update({statut:"valide"}); alert("Validé !"); afficher(); }
+async function refuser(uid){ await db.collection("users").doc(uid).delete(); alert("Refusé."); afficher(); }
+async function supprimerMembre(uid){ if(confirm("Supprimer ce membre ?")){ await db.collection("users").doc(uid).delete(); alert("Membre supprimé."); afficher(); } }
+async function deconnecter(){ await auth.signOut(); location.reload(); }
+async function ajouterDoc(){
+  let f=document.getElementById("fichier").files[0];
+  let titre=document.getElementById("titreDoc").value.trim()||(f?f.name:"Document");
+  let msg=document.getElementById("uploadMsg");
+  let prog=document.getElementById("prog");
+  if(!f){alert("Choisis un fichier !");return;}
+  let tailleMo = (f.size/1024/1024).toFixed(1);
+  if(f.size>100*1024*1024){alert("Trop gros ! Max 100 Méga.");return;}
+  msg.innerText="⏳ Envoi en cours... "+tailleMo+" Méga, ne ferme pas.";
+  prog.classList.remove("hidden"); prog.value=10;
+  try{
+    let form = new FormData();
+    form.append("file", f);
+    form.append("upload_preset", UPLOAD_PRESET);
+    let isRaw = f.name.toLowerCase().endsWith(".pdf") || f.name.toLowerCase().endsWith(".doc") || f.name.toLowerCase().endsWith(".docx") || f.name.toLowerCase().endsWith(".zip") || f.name.toLowerCase().endsWith(".ppt") || f.name.toLowerCase().endsWith(".xls") || f.name.toLowerCase().endsWith(".xlsx");
+    let endpoint = isRaw ? "raw" : "auto";
+    let res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${endpoint}/upload`, {method:"POST", body:form});
+    let json = await res.json();
+    if(!json.secure_url){ msg.innerText="❌ Erreur Cloudinary : "+(json.error?.message || "Vérifie preset inse-upload en Unsigned"); return; }
+    prog.value=90;
+    await db.collection("docs").add({titre, auteur:currentUserDoc.nom, date:new Date().toLocaleDateString(), data:json.secure_url, taille:tailleMo+" Méga", created:new Date().toISOString()});
+    prog.value=100;
+    msg.innerText="✅ Envoyé ! "+tailleMo+" Méga";
+    alert("Envoyé !");
+    afficher();
+  }catch(e){ msg.innerText="❌ Erreur : "+e.message; }
+}
+auth.onAuthStateChanged(async (user)=>{
+  if(user){
+    let doc = await db.collection("users").doc(user.uid).get();
+    if(doc.exists() && doc.data().statut==="valide"){ currentUserDoc={uid:user.uid, ...doc.data()}; afficher(); }
+  }
+});
+</script>
+</body>
+</html>
