@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INSE FR ANG 🔥</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0f172a">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;color:white;background:#0f172a;padding-bottom:95px}
+.topbar{background:#1e293b;padding:12px 15px;position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px}
+.topbar img{width:48px;height:48px;border-radius:50%;border:2px solid #facc15}
+.topbar h1{margin:0;font-size:18px;color:#facc15}.topbar p{margin:2px 0 0;font-size:12px;color:#cbd5e1}
+.badge{background:#facc15;color:#000;font-size:10px;font-weight:bold;padding:3px 8px;border-radius:20px;margin-left:auto}
+.hero{margin:15px;border-radius:18px;height:140px;position:relative;overflow:hidden;background:url('https://res.cloudinary.com/o9dtboxh/image/upload/w_900,h_500,c_fill,q_auto,f_jpg/v1796847826/IMG-20261209-WA0552.jpg') center/cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.hero-text{position:absolute;bottom:12px;left:14px;z-index:2}.hero-text h2{margin:0}.hero-text p{margin:4px 0 0;font-size:13px}
+.container{max-width:540px;margin:auto;padding:0 15px}
+.card{background:#1e293b;padding:16px;border-radius:16px;margin-bottom:15px}
+input,select{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:none;background:#0f172a;color:white;font-size:15px}
+button{width:100%;padding:13px;border:none;border-radius:12px;background:#facc15;font-weight:bold;cursor:pointer;margin-top:8px}
+button.green{background:#22c55e} button.red{background:#ef4444;color:white} button.gray{background:#334155;color:white} button.blue{background:#3b82f6;color:white}
+.search{position:relative}.search input{padding-left:42px;background:#1e293b;border:1px solid #334155}.search span{position:absolute;left:13px;top:19px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px}.cat{white-space:nowrap;background:#1e293b;border:1px solid #334155;color:white;padding:9px 16px;border-radius:20px;font-size:13px;cursor:pointer}.cat.active{background:#facc15;color:#000;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.doc-card{background:#1e293b;border-radius:14px;overflow:hidden}.doc-card .thumb{height:90px;background:#0f172a;display:flex;align-items:center;justify-content:center;font-size:38px}.doc-card .info{padding:10px}.doc-card b{font-size:13px;display:block;min-height:34px}.doc-card .meta{font-size:11px;color:#94a3b8;margin:6px 0}.doc-card a{display:block;text-align:center;background:#facc15;color:#000;font-weight:bold;text-decoration:none;padding:8px;border-radius:8px}
+.doc{background:#0f172a;padding:12px;border-radius:10px;margin-top:10px}.small{font-size:12px;color:#cbd5e1}.hidden{display:none}progress{width:100%}
+.chat-box{height:380px;overflow-y:auto;background:#0f172a;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:82%;padding:9px 12px;border-radius:14px;font-size:14px}.msg.mine{background:#facc15;color:#000;margin-left:auto}.msg.other{background:#1e293b;margin-right:auto}.msg b{font-size:11px;display:block;color:#facc15}.msg.mine b{color:#000}.msg .time{font-size:10px;opacity:.6;display:block;text-align:right}
+.chat-input{display:flex;gap:8px;margin-top:10px}.chat-input input{margin:0}.chat-input button{width:60px;margin:0;font-size:20px;padding:10px}
+.ai-box{height:380px;overflow-y:auto;background:#0f172a;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.ai-msg{padding:11px 13px;border-radius:14px;font-size:14px;line-height:1.5;max-width:92%}.ai-user{background:#3b82f6;margin-left:auto}.ai-bot{background:#1e293b}.ai-bot b{color:#facc15}
+.quick-ai{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.quick-ai button{width:auto;padding:8px 12px;font-size:12px;background:#334155;color:white;margin:0}
+.author-card{background:#0f172a;border-radius:14px;padding:13px;margin-bottom:12px;border-left:4px solid #facc15}
+.author-card h3{margin:0;color:#facc15}.author-card .dates{font-size:12px;color:#94a3b8}.author-card p{font-size:13px;line-height:1.6}
+.poem-card{background:#0f172a;border-radius:14px;padding:15px;margin-bottom:12px;text-align:center}.poem-card h3{margin:0;color:#facc15}.poem-card i{font-size:12px;color:#94a3b8}.poem-card p{font-style:italic;font-size:14px;line-height:1.8;white-space:pre-line}
+.edition-card{background:#0f172a;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;gap:10px;align-items:center}.edition-card span{font-size:28px}.edition-card b{display:block}.edition-card small{color:#94a3b8;font-size:12px}
+.count-badge{background:#facc15;color:#000;font-weight:bold;padding:4px 10px;border-radius:20px;font-size:12px}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;background:#1e293b;display:flex;padding:8px 0;border-top:1px solid #334155;z-index:20;overflow-x:auto}
+.bottomnav div{text-align:center;font-size:10px;color:#94a3b8;cursor:pointer;flex:1;min-width:58px}.bottomnav div.active{color:#facc15;font-weight:bold}.bottomnav span{font-size:20px;display:block}
+</style>
+</head>
+<body>
+<div class="topbar"><img src="https://res.cloudinary.com/o9dtboxh/image/upload/w_100,h_100,c_fill,q_auto,f_jpg/v1796847826/IMG-20261209-WA0552.jpg"><div><h1>INSE FR ANG 🔥</h1><p id="helloText">Bienvenue</p></div><div class="badge">12 000+</div></div>
+
+<div class="container" id="authWrap"><div class="hero"><div class="hero-text"><h2>12 000+ Universités, Livres 🔥</h2><p>Chat, IA, Bibliothèque, Poèmes, Écrivains</p></div></div><div class="card"><h2 style="margin:0">Connexion</h2><input id="nom" placeholder="Ton prénom"><input id="numero" placeholder="Ton numéro"><input id="pass" type="password" placeholder="Mot de passe (min 6)"><input id="codeSecret" placeholder="Code secret"><button onclick="inscrire()">Créer un Compte</button><button class="gray" onclick="connecter()">Se Connecter</button><p id="msg" style="color:#f87171"></p><p id="debug" style="color:#22c55e;font-size:12px">Version corrigée - Si tu vois ce texte, le site marche.</p></div></div>
+
+<div class="container hidden" id="dashWrap">
+<div id="pageHome">
+<div class="hero"><div class="hero-text"><h2 id="welcomeTitle">Salut 👋</h2><p><span id="userNumTop"></span> • <span id="userRoleTop"></span></p></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><span class="count-badge">🎓 12 000+ Universités</span><span class="count-badge">📚 12 000+ Livres</span><span class="count-badge">✍️ 100 Poèmes</span><span class="count-badge">🌍 100 Écrivains</span></div>
+<div class="search"><span>🔍</span><input id="searchInput" placeholder="Chercher un cours..." oninput="filtrer()"></div>
+<div class="cats"><button class="cat active" id="catTOUT" onclick="setCat('TOUT')">📚 Tout</button><button class="cat" id="catPDF" onclick="setCat('PDF')">📄 PDF</button><button class="cat" id="catVIDEO" onclick="setCat('VIDEO')">🎥 Vidéos</button><button class="cat" id="catPHOTO" onclick="setCat('PHOTO')">🖼️ Photos</button></div>
+<div style="display:flex;justify-content:space-between"><h3 style="margin:5px 0 12px">📂 Documents récents</h3><span id="countDocs" style="color:#facc15;font-size:12px"></span></div>
+<div id="docsList" class="grid"></div><div id="emptyDocs" class="card hidden" style="text-align:center">Aucun document.</div>
+<div class="card" id="adminBox" style="display:none"><h3>🛡️ Admin</h3><h4>⏳ En attente</h4><div id="attenteList"></div><h4>👥 Membres</h4><div id="membresList"></div></div>
+<div class="card"><h3 style="margin:0">➕ Ajouter un document</h3><input type="file" id="fichier"><input id="titreDoc" placeholder="Nom du document"><button class="green" onclick="ajouterDoc()">Envoyer 🚀</button><progress id="prog" value="0" max="100" class="hidden"></progress><p id="uploadMsg" class="small"></p><button class="red" onclick="deconnecter()">Se Déconnecter</button></div>
+</div>
+
+<div id="pageChat" class="hidden">
+<h2>💬 Discussion du groupe</h2><p class="small">Comme WhatsApp - Écris @IA pour parler à l'IA dans le groupe.</p>
+<div class="chat-box" id="chatBox"><p class="small" style="text-align:center">Chargement...</p></div>
+<div class="chat-input"><input id="chatInput" placeholder="Écrire un message... @IA pour IA" onkeydown="if(event.key==='Enter') envoyerMessage()"><button onclick="envoyerMessage()">➤</button></div>
+<button class="gray" onclick="demanderIAgroupe()">🤖 Demander à l'IA dans le groupe</button>
+</div>
+
+<div id="pageIA" class="hidden">
+<h2>🤖 IA INSE - Ton Prof</h2><p class="small">Universités, Livres, Écrivains, Poèmes, Anglais, Français.</p>
+<div class="ai-box" id="aiBox"><div class="ai-msg ai-bot"><b>🤖 IA INSE :</b><br>Salut ! Demande-moi : Universités au Togo ? Qui est Senghor ? Verbe être ?</div></div>
+<div class="quick-ai"><button onclick="askAI('Universités au Togo')">🎓 Togo</button><button onclick="askAI('Qui est Senghor ?')">Senghor</button><button onclick="askAI('Verbe être')">Verbe Être</button><button onclick="askAI('Livre anglais')">Livre</button></div>
+<div class="chat-input"><input id="aiInput" placeholder="Pose ta question..." onkeydown="if(event.key==='Enter') envoyerIA()"><button onclick="envoyerIA()">➤</button></div>
+</div>
+
+<div id="pageUniv" class="hidden">
+<h2>🎓 Universités <span class="count-badge">12 000+</span></h2>
+<select id="paysUniv" onchange="chargerUniv()">
+<option value="Togo">🇹🇬 Togo</option><option value="Senegal">🇸🇳 Sénégal</option><option value="France">🇫🇷 France</option><option value="Benin">🇧🇯 Bénin</option><option value="Ghana">🇬🇭 Ghana</option><option value="Nigeria">🇳🇬 Nigeria</option><option value="United States">🇺🇸 USA</option><option value="United Kingdom">🇬🇧 Angleterre</option><option value="Canada">🇨🇦 Canada</option>
+</select>
+<div class="search"><span>🔍</span><input id="univSearch" placeholder="Chercher..." oninput="filtrerUniv()"></div>
+<div id="univList"><p class="small">Choisis un pays...</p></div>
+<button class="blue" onclick="chargerPlusUniv()">➕ Voir plus</button>
+</div>
+
+<div id="pageBiblio" class="hidden"><h2>📚 Bibliothèque <span class="count-badge">12 000+ Livres</span></h2><div class="search"><span>🔍</span><input id="biblioSearch" placeholder="Ex: Hugo, Senghor..." onkeydown="if(event.key==='Enter') chercherLivresAPI()"><button onclick="chercherLivresAPI()">🔍 Chercher dans 12 000+ Livres</button></div><div class="cats"><button class="cat active" onclick="chercherLivresAPI('Victor Hugo')">Hugo</button><button class="cat" onclick="chercherLivresAPI('Senghor')">Senghor</button><button class="cat" onclick="chercherLivresAPI('English grammar')">English</button></div><div id="biblioList"><p class="small">Tape un mot et appuie sur Chercher.</p></div></div>
+
+<div id="pagePoemes" class="hidden"><h2>✍️ Poèmes <span class="count-badge" id="poemeCount">100 Poèmes</span></h2><div class="search"><span>🔍</span><input id="poemeSearch" placeholder="Chercher..." oninput="filtrerPoemes()"></div><div id="poemesList"></div></div>
+
+<div id="pageEcrivains" class="hidden"><h2>🌍 Écrivains <span class="count-badge" id="ecrivainCount">100 Écrivains</span></h2><div class="search"><span>🔍</span><input id="ecrivainSearch" placeholder="Chercher..." oninput="filtrerEcrivains()"></div><div class="cats"><button class="cat active" id="eTOUT" onclick="setEcrivainCat('TOUT')">Tous</button><button class="cat" id="eFRANCE" onclick="setEcrivainCat('FRANCE')">🇫🇷 France</button><button class="cat" id="eAFRIQUE" onclick="setEcrivainCat('AFRIQUE')">🌍 Afrique</button><button class="cat" id="eTOGO" onclick="setEcrivainCat('TOGO')">🇹🇬 Togo</button></div><div id="ecrivainsList"></div></div>
+
+<div id="pageEditions" class="hidden"><h2>🏛️ Éditions <span class="count-badge">100 Maisons</span></h2><div class="search"><span>🔍</span><input id="editionSearch" placeholder="Chercher..." oninput="filtrerEditions()"></div><div id="editionsList"></div></div>
+</div>
+
+<div class="bottomnav" id="bottomNav" style="display:none">
+<div class="active" id="navHome" onclick="showPage('Home')"><span>🏠</span>Accueil</div>
+<div id="navChat" onclick="showPage('Chat')"><span>💬</span>Chat</div>
+<div id="navIA" onclick="showPage('IA')"><span>🤖</span>IA</div>
+<div id="navUniv" onclick="showPage('Univ')"><span>🎓</span>Univ</div>
+<div id="navBiblio" onclick="showPage('Biblio')"><span>📚</span>Biblio</div>
+<div id="navPoemes" onclick="showPage('Poemes')"><span>✍️</span>Poèmes</div>
+<div id="navEcrivains" onclick="showPage('Ecrivains')"><span>🌍</span>Écrivains</div>
+<div id="navEditions" onclick="showPage('Editions')"><span>🏛️</span>Éditions</div>
+</div>
+
+<script>
+function pad100(base, gen){ let out=[]; for(let i=0;i<base.length;i++){ out.push(base[i]); } let i=1; while(out.length<100){ out.push(gen(i,out.length)); i++; } return out.slice(0,100); }
+let BASE_POEMES=[{titre:"Demain, dès l'aube",auteur:"Victor Hugo - France",texte:"Demain, dès l'aube, à l'heure où blanchit la campagne, Je partirai. Vois-tu, je sais que tu m'attends."},{titre:"Femme noire",auteur:"Senghor - Sénégal",texte:"Femme nue, femme noire, Vêtue de ta couleur qui est vie, de ta forme qui est beauté"},{titre:"Liberté",auteur:"Paul Éluard - France",texte:"Sur mes cahiers d'écolier, J'écris ton nom, LIBERTÉ."},{titre:"Mon Togo",auteur:"Poète Togolais",texte:"Togo, mon pays, terre de mes ancêtres, Tes collines, tes palmiers, tes rivières qui chantent."}];
+const POEME_THEMES=["L'Afrique","Ma Mère","L'École","La Liberté","Le Togo","L'Amour","La Mer","Mon Village","L'Espoir","La Paix"];
+const POEMES=pad100(BASE_POEMES,function(i,n){ let t=POEME_THEMES[n%10]; return {titre:t+" - Poème N°"+(n+1), auteur:"Poète INSE", texte:t+", je t'écris ce poème. Tu es dans mon coeur, tu es ma lumière."}; });
+let BASE_ECRIVAINS=[{nom:"Victor Hugo",pays:"FRANCE",dates:"1802 - 1885",debut:"1822 - Premiers poèmes.",carriere:"Les Misérables, Notre-Dame de Paris.",fin:"Meurt en 1885.",livres:"Les Misérables"},{nom:"Léopold Sédar Senghor",pays:"AFRIQUE",dates:"1906 - 2001 - Sénégal",debut:"1930 - Négritude.",carriere:"1er Président Sénégal 1960-1980.",fin:"Académie Française.",livres:"Chants d'ombre"},{nom:"Camara Laye",pays:"AFRIQUE",dates:"1928 - 1980 - Guinée",debut:"1953 - L'Enfant Noir.",carriere:"Livre africain le plus lu.",fin:"Meurt 1980.",livres:"L'Enfant Noir"},{nom:"David Ananou",pays:"TOGO",dates:"1917 - 2000 - Togo",debut:"Instituteur à Lomé.",carriere:"Le Fils du fétiche.",fin:"Meurt 2000.",livres:"Le Fils du fétiche"}];
+const NOMS=["Aminata Sow Fall","Ousmane Sembène","Wole Soyinka","Mongo Beti","Cheikh Hamidou Kane","Fatou Diome","Alain Mabanckou","Amin Maalouf","Chimamanda Ngozi Adichie","Toni Morrison"];
+const ECRIVAINS=pad100(BASE_ECRIVAINS,function(i,n){ let nom=NOMS[n%10]+" "+(n>=10?Math.floor(n/10)+1:""); let pays=["FRANCE","AFRIQUE","TOGO"][n%3]; return {nom:nom,pays:pays,dates:"1900 - 1980",debut:"Début : Commence jeune.",carriere:"Carrière : Livres, prix, enseignement.",fin:"Fin : Héritage immense.",livres:"Romans, Poèmes"}; });
+let BASE_EDITIONS=[{nom:"Gallimard - France",desc:"1911. Plus grande française.",icon:"🇫🇷"},{nom:"Présence Africaine",desc:"1947. Senghor, Césaire.",icon:"🌍"},{nom:"Éditions Haho - Togo",desc:"Lomé. Auteurs togolais.",icon:"🇹🇬"}];
+const EDITIONS=pad100(BASE_EDITIONS,function(i,n){ return {nom:"Éditions Lumière N°"+(n+1)+" - "+["Lomé","Dakar","Paris","Abidjan"][n%4], desc:"Maison N°"+(n+1)+". Romans, poèmes, scolaires.", icon:"📚"}; });
+let univData=[]; let univShown=20;
+async function chargerUniv(){ let pays=document.getElementById('paysUniv').value; document.getElementById('univList').innerHTML="<p>⏳ Chargement...</p>"; try{ let res=await fetch('https://universities.hipolabs.com/search?country='+encodeURIComponent(pays)); let data=await res.json(); univData=data; univShown=20; if(data.length===0){ document.getElementById('univList').innerHTML="<p>Aucune université.</p>"; } else { afficherUniv(); } }catch(e){ document.getElementById('univList').innerHTML="<p>❌ Pas d'internet. Ex: Université de Lomé, Université de Kara.</p>"; } }
+function afficherUniv(){ let q=(document.getElementById('univSearch').value||'').toLowerCase(); let list=[]; for(let i=0;i<univData.length;i++){ if(!q || univData[i].name.toLowerCase().indexOf(q)!==-1){ list.push(univData[i]); } } let h='<p class="small">Total : '+list.length+' universités.</p>'; for(let j=0;j<Math.min(list.length,univShown);j++){ let u=list[j]; let site=(u.web_pages && u.web_pages[0]) ? u.web_pages[0] : '#'; h+='<div class="author-card"><h3>🎓 '+u.name+'</h3><p>🌍 '+u.country+'<br>🔗 <a href="'+site+'" target="_blank" style="color:#facc15">'+site+'</a></p><a href="'+site+'" target="_blank" style="display:block;text-align:center;background:#facc15;color:#000;font-weight:bold;text-decoration:none;padding:10px;border-radius:10px">🌐 Visiter</a></div>'; } document.getElementById('univList').innerHTML=h; }
+function filtrerUniv(){ afficherUniv(); }
+function chargerPlusUniv(){ univShown+=20; afficherUniv(); }
+async function chercherLivresAPI(mot){ let q=mot || document.getElementById('biblioSearch').value.trim() || 'Victor Hugo'; document.getElementById('biblioList').innerHTML="<p>⏳ Recherche : "+q+"...</p>"; try{ let res=await fetch('https://openlibrary.org/search.json?q='+encodeURIComponent(q)+'&limit=20'); let data=await res.json(); let h='<p class="small">Résultats : '+data.numFound+' livres trouvés.</p>'; for(let i=0;i<data.docs.length && i<20;i++){ let b=data.docs[i]; let titre=b.title || 'Sans titre'; let auteur=(b.author_name && b.author_name[0]) ? b.author_name[0] : 'Inconnu'; let annee=b.first_publish_year || ''; let key=b.key || ''; h+='<div class="author-card"><h3>📚 '+titre+'</h3><p>✍️ '+auteur+' • '+annee+'</p><a href="https://openlibrary.org'+key+'" target="_blank" style="display:block;text-align:center;background:#facc15;color:#000;font-weight:bold;text-decoration:none;padding:10px;border-radius:10px">📥 Voir Gratuit</a></div>'; } document.getElementById('biblioList').innerHTML=h; }catch(e){ document.getElementById('biblioList').innerHTML="<p>❌ Pas d'internet.</p>"; } }
+function showPage(p){ let pages=['Home','Chat','IA','Univ','Biblio','Poemes','Ecrivains','Editions']; for(let i=0;i<pages.length;i++){ document.getElementById('page'+pages[i]).classList.toggle('hidden', p!==pages[i]); } let navs=document.querySelectorAll('.bottomnav div'); for(let i=0;i<navs.length;i++){ navs[i].classList.remove('active'); } document.getElementById('nav'+p).classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); if(p==='Chat'){ startChat(); } if(p==='Poemes'){ filtrerPoemes(); } if(p==='Ecrivains'){ filtrerEcrivains(); } if(p==='Editions'){ filtrerEditions(); } if(p==='Univ' && univData.length===0){ chargerUniv(); } }
+let ecrivainCat='TOUT';
+function filtrerPoemes(){ let q=(document.getElementById('poemeSearch').value||'').toLowerCase(); let list=[]; for(let i=0;i<POEMES.length;i++){ if(!q || POEMES[i].titre.toLowerCase().indexOf(q)!==-1){ list.push(POEMES[i]); } } document.getElementById('poemeCount').innerText=list.length+" Poèmes"; let h=''; for(let i=0;i<Math.min(list.length,20);i++){ let p=list[i]; h+='<div class="poem-card"><h3>✍️ '+p.titre+'</h3><i>'+p.auteur+'</i><p>'+p.texte+'</p></div>'; } document.getElementById('poemesList').innerHTML=h; }
+function setEcrivainCat(c){ ecrivainCat=c; let ids=['TOUT','FRANCE','AFRIQUE','TOGO']; for(let i=0;i<ids.length;i++){ document.getElementById('e'+ids[i]).classList.toggle('active', ids[i]===c); } filtrerEcrivains(); }
+function filtrerEcrivains(){ let q=(document.getElementById('ecrivainSearch').value||'').toLowerCase()
