@@ -1,8 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="fr">
-<head><link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#D4AF37">
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0b0b">
@@ -45,14 +44,7 @@ a{color:#e8c85b}
 progress{width:100%}
 .status{color:#70d995;font-size:11px}
 </style>
-</head><script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .catch(error => console.error("Erreur PWA :", error));
-  });
-}
-</script>
+</head>
 
 <body>
 <header>
@@ -136,9 +128,6 @@ Numéro : <span id="userNum"></span> ·
 <div id="adminBox" class="card hidden">
 <h3 class="gold">🛡️ Administration</h3>
 <div id="attenteList"></div>
-</div>
-</section>
-
 <!-- ================= BIBLIOTHÈQUE MONDIALE ================= -->
 <section id="library" class="page-section" style="display:none;">
 
@@ -313,7 +302,9 @@ Numéro : <span id="userNum"></span> ·
 
 </section>
 <!-- =============== FIN BIBLIOTHÈQUE MONDIALE =============== -->
-
+  
+</div>
+  </section>
 <!-- ================= MESSAGERIE PRIVÉE ================= -->
 <section id="messages" class="page-section" style="display:none;">
 
@@ -505,8 +496,8 @@ Numéro : <span id="userNum"></span> ·
 <script>
 </script>
 </body>
-</html>
-
+        </html>
+  
 /* =====================================================
    INSE FR ANG 🔥
    PARTIE 4/6 : FIREBASE ET AUTHENTIFICATION
@@ -950,7 +941,7 @@ auth.onAuthStateChanged(async user => {
 });
 
 // ================= FIN PARTIE 4 =================
-
+    
 // =====================================================
 // INSE FR ANG 🔥
 // PARTIE 5/6 : BIBLIOTHÈQUE, MEMBRES ET MESSAGERIE
@@ -1575,7 +1566,7 @@ ouvrirConversation = async function(uid) {
 
 
 // ================= FIN PARTIE 5 =================
-
+    
 // =====================================================
 // INSE FR ANG 🔥
 // PARTIE 6/6 : DOCUMENTS, CLOUDINARY ET FINALISATION
@@ -2151,7 +2142,9 @@ db.enablePersistence({
 
 
 // ================= FIN DU JAVASCRIPT =================
-
+          
 </script>
 </body>
-</html>
+        </html>
+          
+  
