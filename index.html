@@ -1,0 +1,2149 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="manifest" href="manifest.webmanifest">
+<title>INSE FR ANG 🔥</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0b;color:#f5f5f5;font-family:Arial,sans-serif}
+header{background:#151515;padding:17px;text-align:center;border-bottom:1px solid #725c20;position:sticky;top:0;z-index:5}
+h1{margin:0;color:#d4af37}
+.sub,.small{font-size:12px;color:#aaa}
+.container{max-width:850px;margin:auto;padding:15px}
+.card{background:#171717;padding:17px;border-radius:15px;margin-bottom:15px;border:1px solid #302817}
+input,textarea,select{width:100%;padding:12px;margin:7px 0;border-radius:9px;border:1px solid #393939;background:#101010;color:white}
+textarea{min-height:75px;resize:vertical}
+button{padding:11px;border:0;border-radius:9px;background:#d4af37;color:#111;font-weight:bold;cursor:pointer;margin:4px 2px}
+button.gray{background:#333;color:white}
+button.red{background:#a83232;color:white}
+button.green{background:#247a45;color:white}
+button:disabled{opacity:.5}
+.hidden{display:none!important}
+.nav{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+.nav button{flex:1;min-width:100px}
+.section{display:none}
+.section.active{display:block}
+.doc,.member,.book,.message{background:#101010;padding:13px;border-radius:10px;margin:9px 0;border:1px solid #302817}
+.book h3,.gold{color:#d4af37}
+a{color:#e8c85b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.tag{font-size:11px;color:#d4af37}
+.message{max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere}
+.message.mine{margin-left:auto;border-color:#8d722b;background:#252015}
+#chatMessages{height:300px;overflow-y:auto;display:flex;flex-direction:column;padding:8px;background:#0e0e0e;border-radius:10px}
+#chatTitle{color:#d4af37}
+progress{width:100%}
+.status{color:#70d995;font-size:11px}
+</style>
+</head>
+
+<body>
+<header>
+<h1>INSE FR ANG 🔥</h1>
+<div class="sub">LE SAVOIR • LA COMMUNICATION • LE PARTAGE</div>
+</header>
+
+<main class="container">
+
+<!-- CONNEXION -->
+<div id="authBox" class="card">
+<h2 class="gold">Bienvenue sur INSE FR ANG</h2>
+<p class="small">Connecte-toi ou crée ton compte pour rejoindre la communauté.</p>
+
+<input id="nom" placeholder="Ton prénom ou pseudo">
+<input id="numero" inputmode="numeric" placeholder="Ton numéro de téléphone">
+<input id="pass" type="password" placeholder="Mot de passe (6 caractères minimum)">
+<input id="codeSecret" placeholder="Code d'inscription">
+
+<button onclick="inscrire()">Créer un compte</button>
+<button class="gray" onclick="connecter()">Se connecter</button>
+
+<p id="msg"></p>
+</div>
+
+<!-- APPLICATION -->
+<div id="appBox" class="hidden">
+
+<div class="card">
+<h2>Bienvenue, <span id="userName" class="gold"></span> 👋</h2>
+<p class="small">
+Numéro : <span id="userNum"></span> ·
+<span id="userRole"></span>
+</p>
+
+<p id="networkStatus" class="status">Vérification de la connexion...</p>
+<button class="red" onclick="deconnecter()">Se déconnecter</button>
+</div>
+
+<div class="nav">
+<button onclick="showSection('home')">Accueil</button>
+<button onclick="showSection('library')">📚 Bibliothèque</button>
+<button onclick="showSection('messaging')">💬 Messages</button>
+<button onclick="showSection('documents')">📁 Documents</button>
+<button onclick="showSection('members')">👥 Membres</button>
+</div>
+
+<!-- ACCUEIL -->
+<section id="home" class="section active">
+<div class="card">
+<h2 class="gold">Bienvenue dans ta communauté 🌍</h2>
+<p>Apprends, échange et partage tes connaissances avec les membres de INSE FR ANG.</p>
+
+<div class="grid">
+<div class="book">
+<h3>📚 Bibliothèque</h3>
+<p class="small">Découvre des livres éducatifs du monde entier.</p>
+<button onclick="showSection('library')">Explorer</button>
+</div>
+
+<div class="book">
+<h3>💬 Messagerie</h3>
+<p class="small">Discute avec les autres membres.</p>
+<button onclick="showSection('messaging')">Discuter</button>
+</div>
+
+<div class="book">
+<h3>📁 Documents</h3>
+<p class="small">Partage tes cours et fichiers.</p>
+<button onclick="showSection('documents')">Consulter</button>
+</div>
+
+<div class="book">
+<h3>👥 Communauté</h3>
+<p class="small">Découvre les membres inscrits.</p>
+<button onclick="showSection('members')">Voir les membres</button>
+</div>
+</div>
+</div>
+
+<div id="adminBox" class="card hidden">
+<h3 class="gold">🛡️ Administration</h3>
+<div id="attenteList"></div>
+</div>
+</section>
+
+<!-- ================= BIBLIOTHÈQUE MONDIALE ================= -->
+<section id="library" class="page-section" style="display:none;">
+
+  <div class="section-header">
+    <h2>🌍 Bibliothèque mondiale</h2>
+    <p>Explore des livres, cours et ressources éducatives du monde entier.</p>
+  </div>
+
+  <div class="library-search">
+    <input
+      type="text"
+      id="librarySearch"
+      placeholder="🔎 Rechercher un livre, une matière..."
+      oninput="filterLibraries()"
+    >
+
+    <select id="libraryCategory" onchange="filterCategory()">
+      <option value="all">Toutes les matières</option>
+      <option value="mathematics">Mathématiques</option>
+      <option value="science">Sciences</option>
+      <option value="literature">Littérature</option>
+      <option value="history">Histoire</option>
+      <option value="language">Langues</option>
+      <option value="technology">Informatique</option>
+      <option value="education">Éducation</option>
+    </select>
+  </div>
+
+  <div class="library-intro">
+    <h3>📚 Ressources disponibles</h3>
+    <p>
+      Découvre des plateformes éducatives proposant des livres,
+      des cours et des documents pour approfondir tes connaissances.
+    </p>
+  </div>
+
+  <div id="libraryGrid" class="library-grid">
+
+    <div class="library-card" data-category="education">
+      <div class="library-icon">📘</div>
+      <h3>OpenStax</h3>
+      <p>Manuels scolaires et universitaires gratuits.</p>
+      <span class="library-tag">Éducation</span>
+      <a href="https://openstax.org/" target="_blank" rel="noopener">
+        Consulter la bibliothèque →
+      </a>
+    </div>
+
+    <div class="library-card" data-category="literature">
+      <div class="library-icon">📖</div>
+      <h3>Project Gutenberg</h3>
+      <p>Des milliers de livres numériques du domaine public.</p>
+      <span class="library-tag">Littérature</span>
+      <a href="https://www.gutenberg.org/" target="_blank" rel="noopener">
+        Lire les livres →
+      </a>
+    </div>
+
+    <div class="library-card" data-category="education">
+      <div class="library-icon">🌐</div>
+      <h3>Wikibooks</h3>
+      <p>Livres pédagogiques collaboratifs et gratuits.</p>
+      <span class="library-tag">Éducation</span>
+      <a href="https://fr.wikibooks.org/" target="_blank" rel="noopener">
+        Explorer les livres →
+      </a>
+    </div>
+
+    <div class="library-card" data-category="science">
+      <div class="library-icon">🔬</div>
+      <h3>LibreTexts</h3>
+      <p>Ressources en sciences, chimie, biologie et physique.</p>
+      <span class="library-tag">Sciences</span>
+      <a href="https://libretexts.org/" target="_blank" rel="noopener">
+        Découvrir →
+      </a>
+    </div>
+
+    <div class="library-card" data-category="education">
+      <div class="library-icon">🎓</div>
+      <h3>Open Textbook Library</h3>
+      <p>Manuels universitaires ouverts et gratuits.</p>
+      <span class="library-tag">Éducation</span>
+      <a href="https://open.umn.edu/opentextbooks/" target="_blank" rel="noopener">
+        Voir les manuels →
+      </a>
+    </div>
+
+    <div class="library-card" data-category="history">
+      <div class="library-icon">🏛️</div>
+      <h3>Internet Archive</h3>
+      <p>Archives numériques, livres et documents historiques.</p>
+      <span class="library-tag">Histoire</span>
+      <a href="https://archive.org/details/texts" target="_blank" rel="noopener">
+        Explorer les archives →
+      </a>
+    </div>
+
+    <div class="library-card" data-category="education">
+      <div class="library-icon">🌍</div>
+      <h3>OAPEN Library</h3>
+      <p>Livres universitaires en accès ouvert.</p>
+      <span class="library-tag">Éducation</span>
+      <a href="https://www.oapen.org/" target="_blank" rel="noopener">
+        Accéder aux livres →
+      </a>
+    </div>
+
+    <div class="library-card" data-category="education">
+      <div class="library-icon">🌍</div>
+      <h3>AJOL</h3>
+      <p>Revues scientifiques et publications africaines.</p>
+      <span class="library-tag">Recherche</span>
+      <a href="https://www.ajol.info/" target="_blank" rel="noopener">
+        Consulter les publications →
+      </a>
+    </div>
+
+    <div class="library-card" data-category="mathematics">
+      <div class="library-icon">➗</div>
+      <h3>Mathématiques</h3>
+      <p>Manuels et ressources pour apprendre les mathématiques.</p>
+      <span class="library-tag">Mathématiques</span>
+      <a href="https://openstax.org/subjects/math" target="_blank" rel="noopener">
+        Apprendre →
+      </a>
+    </div>
+
+    <div class="library-card" data-category="technology">
+      <div class="library-icon">💻</div>
+      <h3>Informatique</h3>
+      <p>Livres et supports pour découvrir la programmation.</p>
+      <span class="library-tag">Technologie</span>
+      <a href="https://github.com/EbookFoundation/free-programming-books" target="_blank" rel="noopener">
+        Voir les ressources →
+      </a>
+    </div>
+
+    <div class="library-card" data-category="language">
+      <div class="library-icon">🗣️</div>
+      <h3>Langues</h3>
+      <p>Ressources pour apprendre différentes langues.</p>
+      <span class="library-tag">Langues</span>
+      <a href="https://www.gutenberg.org/" target="_blank" rel="noopener">
+        Découvrir →
+      </a>
+    </div>
+
+    <div class="library-card" data-category="science">
+      <div class="library-icon">🧪</div>
+      <h3>Sciences naturelles</h3>
+      <p>Documents et manuels de sciences naturelles.</p>
+      <span class="library-tag">Sciences</span>
+      <a href="https://openstax.org/subjects/science" target="_blank" rel="noopener">
+        Explorer →
+      </a>
+    </div>
+
+  </div>
+
+  <p id="noLibraryResult" style="display:none; text-align:center;">
+    Aucun résultat trouvé pour cette recherche.
+  </p>
+
+  <div class="library-note">
+    <p>
+      💡 <strong>Information :</strong> INSE FR ANG donne accès à
+      des ressources externes. Les conditions de lecture et de
+      téléchargement dépendent de chaque plateforme.
+    </p>
+  </div>
+
+</section>
+<!-- =============== FIN BIBLIOTHÈQUE MONDIALE =============== -->
+
+<!-- ================= MESSAGERIE PRIVÉE ================= -->
+<section id="messages" class="page-section" style="display:none;">
+
+  <div class="section-header">
+    <h2>💬 Messagerie privée</h2>
+    <p>Discute en privé avec les autres membres de INSE FR ANG.</p>
+  </div>
+
+  <div class="chat-container">
+
+    <div class="chat-header">
+      <div>
+        <h3 id="chatUserName">Sélectionne un membre</h3>
+        <span id="chatUserStatus">Aucune conversation ouverte</span>
+      </div>
+      <div class="chat-avatar">👤</div>
+    </div>
+
+    <div id="chatMessages" class="chat-messages">
+      <div class="empty-chat">
+        <div style="font-size:45px;">💬</div>
+        <p>Choisis un membre pour commencer une conversation.</p>
+      </div>
+    </div>
+
+    <div id="typingIndicator" class="typing-indicator"></div>
+
+    <form id="messageForm" class="message-form">
+      <input
+        type="text"
+        id="messageInput"
+        placeholder="Écris ton message..."
+        autocomplete="off"
+        required
+      >
+      <button type="submit" id="sendMessageBtn">➤</button>
+    </form>
+
+  </div>
+
+</section>
+<!-- =============== FIN MESSAGERIE PRIVÉE =============== -->
+
+
+<!-- ================= LISTE DES MEMBRES ================= -->
+<section id="members" class="page-section" style="display:none;">
+
+  <div class="section-header">
+    <h2>👥 Membres</h2>
+    <p>Découvre les membres inscrits sur INSE FR ANG.</p>
+  </div>
+
+  <div class="members-toolbar">
+    <input
+      type="text"
+      id="memberSearch"
+      placeholder="🔎 Rechercher un membre..."
+      oninput="filterMembers()"
+    >
+
+    <button type="button" onclick="chargerMembres()">
+      🔄 Actualiser
+    </button>
+  </div>
+
+  <div id="membersGrid" class="members-grid">
+    <div class="loading-message">
+      Chargement des membres...
+    </div>
+  </div>
+
+</section>
+<!-- =============== FIN LISTE DES MEMBRES =============== -->
+
+
+<!-- ================= ESPACE DOCUMENTS ================= -->
+<section id="documents" class="page-section" style="display:none;">
+
+  <div class="section-header">
+    <h2>📂 Documents</h2>
+    <p>Partage et consulte des documents éducatifs.</p>
+  </div>
+
+  <div class="document-upload-box">
+
+    <h3>📤 Partager un document</h3>
+
+    <form id="documentForm">
+
+      <div class="form-group">
+        <label for="documentTitle">Titre du document</label>
+        <input
+          type="text"
+          id="documentTitle"
+          placeholder="Exemple : Cours de littérature"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="documentDescription">Description</label>
+        <textarea
+          id="documentDescription"
+          placeholder="Décris brièvement le document..."
+          rows="3"
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="documentCategory">Matière</label>
+        <select id="documentCategory" required>
+          <option value="">Choisir une matière</option>
+          <option value="Français">Français</option>
+          <option value="Anglais">Anglais</option>
+          <option value="Mathématiques">Mathématiques</option>
+          <option value="Sciences">Sciences</option>
+          <option value="Histoire">Histoire</option>
+          <option value="Géographie">Géographie</option>
+          <option value="Informatique">Informatique</option>
+          <option value="Autre">Autre</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="documentFile">Choisir un fichier</label>
+        <input
+          type="file"
+          id="documentFile"
+          accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png"
+          required
+        >
+        <small>Formats autorisés selon la configuration du stockage.</small>
+      </div>
+
+      <button type="submit" id="uploadDocumentBtn">
+        📤 Envoyer le document
+      </button>
+
+      <div id="uploadProgress" class="upload-progress" style="display:none;">
+        <div id="uploadProgressBar"></div>
+      </div>
+
+      <p id="uploadStatus"></p>
+
+    </form>
+
+  </div>
+
+  <div class="documents-list-section">
+    <h3>📚 Documents partagés</h3>
+
+    <div class="documents-toolbar">
+      <input
+        type="text"
+        id="documentSearch"
+        placeholder="🔎 Rechercher un document..."
+        oninput="filterDocuments()"
+      >
+
+      <select id="documentFilter" onchange="filterDocuments()">
+        <option value="all">Toutes les matières</option>
+        <option value="Français">Français</option>
+        <option value="Anglais">Anglais</option>
+        <option value="Mathématiques">Mathématiques</option>
+        <option value="Sciences">Sciences</option>
+        <option value="Histoire">Histoire</option>
+        <option value="Géographie">Géographie</option>
+        <option value="Informatique">Informatique</option>
+        <option value="Autre">Autre</option>
+      </select>
+    </div>
+
+    <div id="documentsGrid" class="documents-grid">
+      <div class="loading-message">
+        Chargement des documents...
+      </div>
+    </div>
+
+  </div>
+
+</section>
+<!-- =============== FIN ESPACE DOCUMENTS =============== -->
+
+
+</main>
+</div>
+
+<!-- ================= DÉBUT JAVASCRIPT ================= -->
+<script>
+</script>
+</body>
+</html>
+
+/* =====================================================
+   INSE FR ANG 🔥
+   PARTIE 4/6 : FIREBASE ET AUTHENTIFICATION
+===================================================== */
+
+// ================= CONFIGURATION =================
+
+const CODE_SECRET = "INSE2026";
+const ADMIN_NUM = "70737259";
+
+const CLOUD_NAME = "o9dtboxh";
+const UPLOAD_PRESET = "inse-upload";
+
+// Configuration Firebase originale
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB4Y31ltmQFmw9ZSrcftAv5puVX5CvLQqA",
+  authDomain: "inse-fr-ang-d20d3.firebaseapp.com",
+  projectId: "inse-fr-ang-d20d3",
+  storageBucket: "inse-fr-ang-d20d3.firebasestorage.app",
+  messagingSenderId: "1034560533477",
+  appId: "1:1034560533477:web:5c2d5eee8472613317750c"
+};
+
+// Initialisation Firebase
+
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+// ================= VARIABLES GLOBALES =================
+
+let currentUser = null;
+let currentUserDoc = null;
+
+let currentChatId = null;
+let currentChatUser = null;
+
+let messagesUnsubscribe = null;
+let membersUnsubscribe = null;
+let documentsUnsubscribe = null;
+
+let allMembers = [];
+let allDocuments = [];
+
+// ================= OUTILS =================
+
+function element(...ids) {
+  for (const id of ids) {
+    const found = document.getElementById(id);
+    if (found) return found;
+  }
+  return null;
+}
+
+function emailFromNum(numero) {
+  return numero.replace(/\s+/g, "") + "@inse.local";
+}
+
+function estAdmin() {
+  return !!currentUserDoc &&
+    currentUserDoc.numero === ADMIN_NUM;
+}
+
+function afficherMessage(message, couleur = "#f87171") {
+  const zone = element("msg", "authMessage");
+
+  if (zone) {
+    zone.textContent = message;
+    zone.style.color = couleur;
+  }
+}
+
+// ================= INSCRIPTION =================
+
+async function inscrire() {
+
+  const nom = element("nom", "registerName")?.value.trim();
+  const numero = element("numero", "registerPhone")?.value.trim();
+  const pass = element("pass", "registerPassword")?.value;
+  const code = element("codeSecret", "registerCode")?.value.trim();
+
+  if (!nom || !numero || !pass || !code) {
+    afficherMessage("Remplis tous les champs.");
+    return;
+  }
+
+  if (pass.length < 6) {
+    afficherMessage("Le mot de passe doit contenir au moins 6 caractères.");
+    return;
+  }
+
+  if (code !== CODE_SECRET) {
+    afficherMessage("❌ Code secret incorrect.");
+    return;
+  }
+
+  try {
+
+    const credential =
+      await auth.createUserWithEmailAndPassword(
+        emailFromNum(numero),
+        pass
+      );
+
+    const isAdmin = numero === ADMIN_NUM;
+
+    await db.collection("users")
+      .doc(credential.user.uid)
+      .set({
+        nom: nom,
+        numero: numero,
+        statut: isAdmin ? "valide" : "attente",
+        created: new Date().toISOString()
+      });
+
+    afficherMessage(
+      isAdmin
+        ? "Compte administrateur créé. Connecte-toi."
+        : "Compte créé ! En attente de validation.",
+      "#22c55e"
+    );
+
+    await auth.signOut();
+
+  } catch (error) {
+
+    console.error("Erreur inscription :", error);
+
+    afficherMessage("Erreur : " + error.message);
+  }
+}
+
+// ================= CONNEXION =================
+
+async function connecter() {
+
+  const numero = element("numero", "loginPhone", "registerPhone")
+    ?.value.trim();
+
+  const pass = element("pass", "loginPassword", "registerPassword")
+    ?.value;
+
+  if (!numero || !pass) {
+    afficherMessage("Entre ton numéro et ton mot de passe.");
+    return;
+  }
+
+  try {
+
+    const credential =
+      await auth.signInWithEmailAndPassword(
+        emailFromNum(numero),
+        pass
+      );
+
+    const userDoc = await db.collection("users")
+      .doc(credential.user.uid)
+      .get();
+
+    if (!userDoc.exists) {
+      afficherMessage("Compte introuvable.");
+      await auth.signOut();
+      return;
+    }
+
+    const data = userDoc.data();
+
+    if (data.statut !== "valide") {
+      afficherMessage("⏳ Ton compte attend encore la validation.");
+      await auth.signOut();
+      return;
+    }
+
+    currentUser = credential.user;
+
+    currentUserDoc = {
+      uid: credential.user.uid,
+      ...data
+    };
+
+    afficherApplication();
+
+  } catch (error) {
+
+    console.error("Erreur connexion :", error);
+
+    afficherMessage("Numéro ou mot de passe incorrect.");
+  }
+}
+
+// ================= AFFICHAGE APPLICATION =================
+
+function afficherApplication() {
+
+  if (!currentUserDoc) return;
+
+  const authBox = element("authBox");
+  const appBox = element("appBox", "dashBox");
+
+  if (authBox) authBox.style.display = "none";
+  if (appBox) appBox.style.display = "block";
+
+  const nom = element("currentUserName", "userName");
+  const numero = element("userNum");
+  const role = element("userRole");
+
+  if (nom) nom.textContent = currentUserDoc.nom;
+  if (numero) numero.textContent = currentUserDoc.numero;
+
+  if (role) {
+    role.textContent = estAdmin() ? "ADMINISTRATEUR" : "MEMBRE";
+  }
+
+  const adminBox = element("adminBox");
+
+  if (adminBox) {
+    adminBox.style.display = estAdmin() ? "block" : "none";
+    adminBox.classList.toggle("hidden", !estAdmin());
+  }
+
+  if (typeof afficherPage === "function") {
+    afficherPage("home");
+  }
+
+  if (estAdmin()) {
+    chargerDemandesAdmin();
+  }
+
+  if (typeof chargerMembres === "function") {
+    chargerMembres();
+  }
+
+  if (typeof chargerDocuments === "function") {
+    chargerDocuments();
+  }
+}
+
+// ================= DÉCONNEXION =================
+
+async function deconnecter() {
+
+  try {
+
+    if (messagesUnsubscribe) messagesUnsubscribe();
+    if (membersUnsubscribe) membersUnsubscribe();
+    if (documentsUnsubscribe) documentsUnsubscribe();
+
+    await auth.signOut();
+
+    currentUser = null;
+    currentUserDoc = null;
+
+    window.location.reload();
+
+  } catch (error) {
+
+    console.error(error);
+    alert("Erreur pendant la déconnexion.");
+
+  }
+}
+
+// ================= ADMINISTRATION =================
+
+async function chargerDemandesAdmin() {
+
+  if (!estAdmin()) return;
+
+  const liste = element("adminRequests", "attenteList");
+
+  if (!liste) return;
+
+  try {
+
+    const snapshot = await db.collection("users")
+      .where("statut", "==", "attente")
+      .get();
+
+    liste.innerHTML = "";
+
+    if (snapshot.empty) {
+      liste.textContent = "Aucun compte en attente.";
+      return;
+    }
+
+    snapshot.forEach(doc => {
+
+      const user = doc.data();
+
+      const card = document.createElement("div");
+      card.className = "admin-request-card doc";
+
+      const titre = document.createElement("p");
+      titre.textContent =
+        (user.nom || "Sans nom") + " - " + (user.numero || "");
+
+      const validerBtn = document.createElement("button");
+      validerBtn.textContent = "Valider ✅";
+      validerBtn.className = "green";
+      validerBtn.onclick = () => valider(doc.id);
+
+      const refuserBtn = document.createElement("button");
+      refuserBtn.textContent = "Refuser ❌";
+      refuserBtn.className = "red";
+      refuserBtn.onclick = () => refuser(doc.id);
+
+      card.append(titre, validerBtn, refuserBtn);
+      liste.appendChild(card);
+
+    });
+
+  } catch (error) {
+
+    console.error("Erreur administration :", error);
+
+    liste.textContent = "Impossible de charger les demandes.";
+
+  }
+}
+
+// ================= VALIDER UN MEMBRE =================
+
+async function valider(uid) {
+
+  if (!estAdmin()) {
+    alert("Accès réservé à l'administrateur.");
+    return;
+  }
+
+  try {
+
+    await db.collection("users")
+      .doc(uid)
+      .update({
+        statut: "valide",
+        dateValidation: new Date().toISOString()
+      });
+
+    alert("Compte validé avec succès.");
+
+    chargerDemandesAdmin();
+
+  } catch (error) {
+
+    console.error(error);
+    alert("Erreur pendant la validation.");
+
+  }
+}
+
+// ================= REFUSER UN MEMBRE =================
+
+async function refuser(uid) {
+
+  if (!estAdmin()) {
+    alert("Accès réservé à l'administrateur.");
+    return;
+  }
+
+  if (!confirm("Veux-tu vraiment refuser ce compte ?")) return;
+
+  try {
+
+    await db.collection("users")
+      .doc(uid)
+      .delete();
+
+    alert("Demande refusée.");
+
+    chargerDemandesAdmin();
+
+  } catch (error) {
+
+    console.error(error);
+    alert("Erreur pendant le refus.");
+
+  }
+}
+
+// ================= SESSION FIREBASE =================
+
+auth.onAuthStateChanged(async user => {
+
+  if (!user) {
+
+    currentUser = null;
+    currentUserDoc = null;
+
+    const authBox = element("authBox");
+    const appBox = element("appBox", "dashBox");
+
+    if (authBox) authBox.style.display = "block";
+    if (appBox) appBox.style.display = "none";
+
+    return;
+  }
+
+  try {
+
+    currentUser = user;
+
+    const doc = await db.collection("users")
+      .doc(user.uid)
+      .get();
+
+    if (!doc.exists) {
+      await auth.signOut();
+      return;
+    }
+
+    const data = doc.data();
+
+    if (data.statut !== "valide") {
+
+      afficherMessage("Ton compte attend la validation.");
+
+      await auth.signOut();
+
+      return;
+    }
+
+    currentUserDoc = {
+      uid: user.uid,
+      ...data
+    };
+
+    afficherApplication();
+
+  } catch (error) {
+
+    console.error("Erreur de session :", error);
+
+    alert("Impossible de charger ton compte.");
+
+  }
+
+});
+
+// ================= FIN PARTIE 4 =================
+
+// =====================================================
+// INSE FR ANG 🔥
+// PARTIE 5/6 : BIBLIOTHÈQUE, MEMBRES ET MESSAGERIE
+// =====================================================
+
+
+// ================= RECHERCHE BIBLIOTHÈQUE =================
+
+function filterLibraries() {
+
+  const search = (
+    document.getElementById("librarySearch")?.value || ""
+  ).toLowerCase();
+
+  const category =
+    document.getElementById("libraryCategory")?.value || "all";
+
+  let visible = 0;
+
+  document.querySelectorAll(".library-card").forEach(card => {
+
+    const text = card.textContent.toLowerCase();
+    const cardCategory = card.dataset.category || "";
+
+    const matchText = text.includes(search);
+    const matchCategory =
+      category === "all" || cardCategory === category;
+
+    const show = matchText && matchCategory;
+
+    card.style.display = show ? "block" : "none";
+
+    if (show) visible++;
+
+  });
+
+  const noResult = document.getElementById("noLibraryResult");
+
+  if (noResult) {
+    noResult.style.display = visible ? "none" : "block";
+  }
+}
+
+function filterCategory() {
+  filterLibraries();
+}
+
+
+// ================= RECHERCHE MEMBRES =================
+
+function filterMembers() {
+
+  const search = (
+    document.getElementById("memberSearch")?.value || ""
+  ).toLowerCase();
+
+  document.querySelectorAll(".member-card").forEach(card => {
+
+    const text = card.textContent.toLowerCase();
+
+    card.style.display =
+      text.includes(search) ? "block" : "none";
+
+  });
+
+}
+
+
+// ================= CHARGEMENT DES MEMBRES =================
+
+async function chargerMembres() {
+
+  if (!currentUser) return;
+
+  const container = document.getElementById("membersGrid");
+
+  if (!container) return;
+
+  if (membersUnsubscribe) {
+    membersUnsubscribe();
+  }
+
+  container.innerHTML = "<p>Chargement des membres...</p>";
+
+  membersUnsubscribe = db.collection("users")
+    .where("statut", "==", "valide")
+    .onSnapshot(async snapshot => {
+
+      allMembers = [];
+
+      snapshot.forEach(doc => {
+
+        const data = doc.data();
+
+        if (doc.id !== currentUser.uid) {
+
+          allMembers.push({
+            uid: doc.id,
+            ...data
+          });
+
+        }
+
+      });
+
+      afficherMembres();
+
+    }, error => {
+
+      console.error("Erreur membres :", error);
+
+      container.textContent =
+        "Impossible de charger les membres.";
+
+    });
+
+}
+
+
+// ================= AFFICHAGE DES MEMBRES =================
+
+function afficherMembres() {
+
+  const container = document.getElementById("membersGrid");
+
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  if (!allMembers.length) {
+
+    container.innerHTML =
+      "<p>Aucun autre membre disponible pour le moment.</p>";
+
+    return;
+  }
+
+  allMembers.forEach(member => {
+
+    const card = document.createElement("div");
+
+    card.className = "member-card doc";
+
+    const name = document.createElement("h3");
+    name.textContent = "👤 " + (member.nom || "Membre");
+
+    const phone = document.createElement("p");
+    phone.textContent = member.numero || "";
+
+    const status = document.createElement("p");
+    status.className = "small";
+    status.textContent = "Membre INSE FR ANG";
+
+    const button = document.createElement("button");
+
+    button.textContent = "💬 Envoyer un message";
+    button.onclick = () => ouvrirConversation(member.uid);
+
+    card.append(name, phone, status, button);
+
+    container.appendChild(card);
+
+  });
+
+}
+
+
+// ================= IDENTIFIANT DE CONVERSATION =================
+
+function creerChatId(uid1, uid2) {
+
+  return [uid1, uid2].sort().join("_");
+
+}
+
+
+// ================= OUVRIR UNE CONVERSATION =================
+
+async function ouvrirConversation(uid) {
+
+  if (!currentUser) return;
+
+  if (uid === currentUser.uid) return;
+
+  const member = allMembers.find(m => m.uid === uid);
+
+  if (!member) {
+
+    alert("Membre introuvable.");
+
+    return;
+  }
+
+  if (messagesUnsubscribe) {
+    messagesUnsubscribe();
+    messagesUnsubscribe = null;
+  }
+
+  currentChatUser = member;
+
+  currentChatId = creerChatId(currentUser.uid, uid);
+
+  const name = document.getElementById("chatUserName");
+
+  if (name) {
+    name.textContent = member.nom || "Membre";
+  }
+
+  const status = document.getElementById("chatUserStatus");
+
+  if (status) {
+    status.textContent = "Conversation privée";
+  }
+
+  const chatPage = document.getElementById("messages");
+
+  if (chatPage) {
+    afficherPage("messages");
+  }
+
+  await db.collection("chats")
+    .doc(currentChatId)
+    .set({
+      participants: [
+        currentUser.uid,
+        uid
+      ]
+    }, { merge: true });
+
+  chargerMessages();
+
+}
+
+
+// ================= CHARGER LES MESSAGES =================
+
+function chargerMessages() {
+
+  if (!currentChatId || !currentUser) return;
+
+  const container =
+    document.getElementById("chatMessages");
+
+  if (!container) return;
+
+  container.innerHTML =
+    "<p class='small'>Chargement des messages...</p>";
+
+  messagesUnsubscribe = db.collection("chats")
+    .doc(currentChatId)
+    .collection("messages")
+    .orderBy("createdAt", "asc")
+    .onSnapshot(snapshot => {
+
+      container.innerHTML = "";
+
+      if (snapshot.empty) {
+
+        container.innerHTML =
+          "<p class='small'>Début de votre conversation. Envoyez un message !</p>";
+
+        return;
+      }
+
+      snapshot.forEach(doc => {
+
+        const message = doc.data();
+
+        const own =
+          message.senderId === currentUser.uid;
+
+        const bubble = document.createElement("div");
+
+        bubble.className = own
+          ? "message-bubble own-message"
+          : "message-bubble other-message";
+
+        bubble.style.cssText = `
+          max-width:85%;
+          padding:10px 13px;
+          margin:8px 0;
+          border-radius:12px;
+          background:${own ? "#854d0e" : "#334155"};
+          margin-left:${own ? "auto" : "0"};
+          overflow-wrap:anywhere;
+        `;
+
+        const text = document.createElement("p");
+
+        text.textContent = message.text || "";
+
+        const time = document.createElement("small");
+
+        time.textContent = message.date || "";
+
+        time.style.color = "#cbd5e1";
+
+        bubble.append(text, time);
+
+        container.appendChild(bubble);
+
+      });
+
+      container.scrollTop = container.scrollHeight;
+
+    }, error => {
+
+      console.error("Erreur messages :", error);
+
+      container.textContent =
+        "Impossible de charger les messages.";
+
+    });
+
+}
+
+
+// ================= ENVOYER UN MESSAGE =================
+
+async function envoyerMessage(event) {
+
+  if (event) event.preventDefault();
+
+  const input =
+    document.getElementById("messageInput");
+
+  if (!input || !currentChatId || !currentUser) {
+
+    alert("Sélectionne d'abord un membre.");
+
+    return;
+  }
+
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  if (text.length > 5000) {
+
+    alert("Le message est trop long.");
+
+    return;
+  }
+
+  input.value = "";
+
+  try {
+
+    await db.collection("chats")
+      .doc(currentChatId)
+      .collection("messages")
+      .add({
+
+        text: text,
+
+        senderId: currentUser.uid,
+
+        receiverId: currentChatUser.uid,
+
+        senderName: currentUserDoc.nom,
+
+        date: new Date().toLocaleString(),
+
+        createdAt:
+          firebase.firestore.FieldValue.serverTimestamp()
+
+      });
+
+    await db.collection("chats")
+      .doc(currentChatId)
+      .set({
+
+        lastMessage: text,
+
+        lastMessageAt:
+          firebase.firestore.FieldValue.serverTimestamp()
+
+      }, { merge: true });
+
+  } catch (error) {
+
+    console.error("Erreur envoi message :", error);
+
+    alert("Impossible d'envoyer le message.");
+
+    input.value = text;
+
+  }
+
+}
+
+
+// ================= INDICATEUR DE SAISIE =================
+
+let typingTimeout = null;
+
+async function definirTyping(active) {
+
+  if (!currentChatId || !currentUser) return;
+
+  try {
+
+    await db.collection("chats")
+      .doc(currentChatId)
+      .collection("typing")
+      .doc(currentUser.uid)
+      .set({
+
+        active: active,
+
+        updatedAt:
+          firebase.firestore.FieldValue.serverTimestamp()
+
+      });
+
+  } catch (error) {
+
+    console.error("Erreur typing :", error);
+
+  }
+
+}
+
+function gererSaisieMessage() {
+
+  definirTyping(true);
+
+  clearTimeout(typingTimeout);
+
+  typingTimeout = setTimeout(() => {
+
+    definirTyping(false);
+
+  }, 2000);
+
+}
+
+
+// ================= ÉCOUTER LA SAISIE DE L'AUTRE =================
+
+let typingUnsubscribe = null;
+
+function ecouterTyping() {
+
+  if (!currentChatId || !currentUser) return;
+
+  if (typingUnsubscribe) {
+    typingUnsubscribe();
+    typingUnsubscribe = null;
+  }
+
+  const indicator =
+    document.getElementById("typingIndicator");
+
+  if (!indicator) return;
+
+  typingUnsubscribe = db.collection("chats")
+    .doc(currentChatId)
+    .collection("typing")
+    .onSnapshot(snapshot => {
+
+      let otherTyping = false;
+
+      snapshot.forEach(doc => {
+
+        if (
+          doc.id !== currentUser.uid &&
+          doc.data().active === true
+        ) {
+
+          otherTyping = true;
+
+        }
+
+      });
+
+      indicator.textContent =
+        otherTyping ? "✍️ Écrit un message..." : "";
+
+    });
+
+}
+
+
+// ================= PRÉSENCE EN LIGNE =================
+
+let presenceInterval = null;
+
+async function mettreAJourPresence() {
+
+  if (!currentUser || !currentUserDoc) return;
+
+  try {
+
+    await db.collection("presence")
+      .doc(currentUser.uid)
+      .set({
+
+        nom: currentUserDoc.nom,
+
+        online: true,
+
+        lastSeen:
+          firebase.firestore.FieldValue.serverTimestamp()
+
+      }, { merge: true });
+
+  } catch (error) {
+
+    console.error("Erreur présence :", error);
+
+  }
+
+}
+
+function demarrerPresence() {
+
+  if (presenceInterval) {
+    clearInterval(presenceInterval);
+  }
+
+  mettreAJourPresence();
+
+  presenceInterval = setInterval(
+    mettreAJourPresence,
+    30000
+  );
+
+}
+
+async function arreterPresence() {
+
+  if (presenceInterval) {
+    clearInterval(presenceInterval);
+    presenceInterval = null;
+  }
+
+  if (!currentUser) return;
+
+  try {
+
+    await db.collection("presence")
+      .doc(currentUser.uid)
+      .set({
+
+        online: false,
+
+        lastSeen:
+          firebase.firestore.FieldValue.serverTimestamp()
+
+      }, { merge: true });
+
+  } catch (error) {
+
+    console.error(error);
+
+  }
+
+}
+
+
+// ================= INITIALISATION MESSAGERIE =================
+
+const messageForm =
+  document.getElementById("messageForm");
+
+if (messageForm) {
+
+  messageForm.addEventListener(
+    "submit",
+    envoyerMessage
+  );
+
+}
+
+const messageInput =
+  document.getElementById("messageInput");
+
+if (messageInput) {
+
+  messageInput.addEventListener(
+    "input",
+    gererSaisieMessage
+  );
+
+}
+
+
+// ================= ACTIVATION PRÉSENCE =================
+
+document.addEventListener("visibilitychange", () => {
+
+  if (document.visibilityState === "visible") {
+
+    mettreAJourPresence();
+
+  }
+
+});
+
+window.addEventListener("beforeunload", () => {
+
+  arreterPresence();
+
+});
+
+
+// ================= MISE À JOUR DE L'OUVERTURE CHAT =================
+
+// Remplace l'ancienne fonction ouvrirConversation
+// par cette version finale pour activer aussi l'indicateur.
+
+const ancienneOuvertureChat = ouvrirConversation;
+
+ouvrirConversation = async function(uid) {
+
+  await ancienneOuvertureChat(uid);
+
+  ecouterTyping();
+
+};
+
+
+// ================= FIN PARTIE 5 =================
+
+// =====================================================
+// INSE FR ANG 🔥
+// PARTIE 6/6 : DOCUMENTS, CLOUDINARY ET FINALISATION
+// =====================================================
+
+
+// ================= ÉLÉMENTS DOCUMENTAIRES =================
+
+function obtenirFichier() {
+  const input = element("documentFile", "fichier");
+  return input?.files?.[0] || null;
+}
+
+function obtenirTitre(fichier) {
+  return (
+    element("documentTitle", "titreDoc")?.value.trim()
+    || fichier?.name
+    || "Document sans titre"
+  );
+}
+
+
+// ================= ENVOI CLOUDINARY =================
+
+async function envoyerCloudinary(fichier, progression) {
+
+  return new Promise((resolve, reject) => {
+
+    const formData = new FormData();
+
+    formData.append("file", fichier);
+    formData.append("upload_preset", UPLOAD_PRESET);
+
+    const xhr = new XMLHttpRequest();
+
+    xhr.open(
+      "POST",
+      `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`
+    );
+
+    xhr.upload.addEventListener("progress", event => {
+
+      if (event.lengthComputable && progression) {
+
+        progression(
+          Math.round((event.loaded / event.total) * 100)
+        );
+
+      }
+
+    });
+
+    xhr.onload = () => {
+
+      let result;
+
+      try {
+        result = JSON.parse(xhr.responseText);
+      } catch (error) {
+        reject(new Error("Réponse Cloudinary invalide."));
+        return;
+      }
+
+      if (
+        xhr.status >= 200 &&
+        xhr.status < 300 &&
+        result.secure_url
+      ) {
+
+        resolve(result);
+
+      } else {
+
+        reject(
+          new Error(
+            result.error?.message ||
+            "Échec de l'envoi Cloudinary."
+          )
+        );
+
+      }
+
+    };
+
+    xhr.onerror = () => {
+      reject(new Error("Erreur de connexion pendant l'envoi."));
+    };
+
+    xhr.onabort = () => {
+      reject(new Error("Envoi interrompu."));
+    };
+
+    xhr.send(formData);
+
+  });
+
+}
+
+
+// ================= PARTAGER UN DOCUMENT =================
+
+let uploadEnCours = false;
+
+async function ajouterDoc(event) {
+
+  if (event) event.preventDefault();
+
+  if (!currentUser || !currentUserDoc) {
+    alert("Connecte-toi avant de partager un document.");
+    return;
+  }
+
+  if (uploadEnCours) {
+    alert("Un envoi est déjà en cours.");
+    return;
+  }
+
+  const fichier = obtenirFichier();
+
+  const titre = obtenirTitre(fichier);
+
+  const description =
+    element("documentDescription")?.value.trim() || "";
+
+  const categorie =
+    element("documentCategory")?.value || "Autre";
+
+  const message = element("uploadStatus", "uploadMsg");
+
+  const progress = element("uploadProgress", "prog");
+
+  const progressBar =
+    document.getElementById("uploadProgressBar");
+
+  const bouton = element(
+    "uploadDocumentBtn"
+  );
+
+  if (!fichier) {
+    alert("Choisis un fichier avant de continuer.");
+    return;
+  }
+
+  // Limite maximale : 100 Mo.
+
+  const tailleMo = fichier.size / (1024 * 1024);
+
+  if (fichier.size > 100 * 1024 * 1024) {
+    alert("Le fichier dépasse la limite de 100 Mo.");
+    return;
+  }
+
+  if (fichier.size === 0) {
+    alert("Le fichier est vide.");
+    return;
+  }
+
+  uploadEnCours = true;
+
+  if (bouton) bouton.disabled = true;
+
+  if (message) {
+    message.textContent =
+      "⏳ Préparation de l'envoi...";
+  }
+
+  if (progress) {
+    progress.style.display = "block";
+    progress.value = 0;
+  }
+
+  if (progressBar) {
+    progressBar.style.width = "0%";
+  }
+
+  try {
+
+    // Envoi du fichier sur Cloudinary.
+
+    const resultat = await envoyerCloudinary(
+      fichier,
+      pourcentage => {
+
+        if (progress) {
+          progress.value = pourcentage;
+        }
+
+        if (progressBar) {
+          progressBar.style.width = pourcentage + "%";
+        }
+
+        if (message) {
+          message.textContent =
+            "📤 Envoi : " + pourcentage + "%";
+        }
+
+      }
+    );
+
+    // Enregistrement des informations dans Firestore.
+
+    const documentData = {
+
+      titre: titre,
+
+      description: description,
+
+      categorie: categorie,
+
+      auteur: currentUserDoc.nom,
+
+      auteurId: currentUser.uid,
+
+      date: new Date().toLocaleDateString(),
+
+      data: resultat.secure_url,
+
+      taille: tailleMo.toFixed(1) + " Méga",
+
+      format: fichier.type || "Fichier",
+
+      publicId: resultat.public_id || "",
+
+      created: new Date().toISOString()
+
+    };
+
+    await db.collection("docs").add(documentData);
+
+    if (progress) progress.value = 100;
+
+    if (progressBar) {
+      progressBar.style.width = "100%";
+    }
+
+    if (message) {
+      message.textContent =
+        "✅ Document envoyé avec succès !";
+    }
+
+    const titreInput = element(
+      "documentTitle",
+      "titreDoc"
+    );
+
+    const descriptionInput =
+      document.getElementById("documentDescription");
+
+    const fileInput = element(
+      "documentFile",
+      "fichier"
+    );
+
+    if (titreInput) titreInput.value = "";
+    if (descriptionInput) descriptionInput.value = "";
+    if (fileInput) fileInput.value = "";
+
+    alert("Document partagé avec succès !");
+
+    chargerDocuments();
+
+  } catch (error) {
+
+    console.error("Erreur document :", error);
+
+    if (message) {
+      message.textContent =
+        "❌ " + error.message;
+    }
+
+    alert("Échec de l'envoi : " + error.message);
+
+  } finally {
+
+    uploadEnCours = false;
+
+    if (bouton) bouton.disabled = false;
+
+  }
+
+}
+
+
+// ================= CHARGEMENT DES DOCUMENTS =================
+
+function chargerDocuments() {
+
+  if (!currentUser) return;
+
+  const container = element(
+    "documentsGrid",
+    "docsList"
+  );
+
+  if (!container) return;
+
+  if (documentsUnsubscribe) {
+    documentsUnsubscribe();
+  }
+
+  container.innerHTML =
+    "<p>Chargement des documents...</p>";
+
+  documentsUnsubscribe = db.collection("docs")
+    .orderBy("created", "desc")
+    .limit(100)
+    .onSnapshot(snapshot => {
+
+      allDocuments = [];
+
+      snapshot.forEach(doc => {
+
+        allDocuments.push({
+          id: doc.id,
+          ...doc.data()
+        });
+
+      });
+
+      afficherDocuments();
+
+    }, error => {
+
+      console.error("Erreur documents :", error);
+
+      container.textContent =
+        "Impossible de charger les documents.";
+
+    });
+
+}
+
+
+// ================= AFFICHAGE DES DOCUMENTS =================
+
+function afficherDocuments() {
+
+  const container = element(
+    "documentsGrid",
+    "docsList"
+  );
+
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  if (!allDocuments.length) {
+
+    container.innerHTML =
+      "<p class='small'>Aucun document disponible pour le moment.</p>";
+
+    return;
+  }
+
+  allDocuments.forEach(doc => {
+
+    const card = document.createElement("div");
+
+    card.className = "document-card doc";
+
+    const titre = document.createElement("h3");
+
+    titre.textContent = "📄 " + (doc.titre || "Document");
+
+    const description = document.createElement("p");
+
+    description.textContent = doc.description || "";
+
+    const informations = document.createElement("p");
+
+    informations.className = "small";
+
+    informations.textContent =
+      "Par " + (doc.auteur || "Membre") +
+      " | " + (doc.date || "") +
+      " | " + (doc.taille || "");
+
+    const categorie = document.createElement("p");
+
+    categorie.className = "small";
+
+    categorie.textContent =
+      "Matière : " + (doc.categorie || "Autre");
+
+    const lien = document.createElement("a");
+
+    lien.textContent = "📥 Télécharger / Ouvrir";
+
+    lien.target = "_blank";
+    lien.rel = "noopener noreferrer";
+
+    try {
+
+      const url = new URL(doc.data);
+
+      if (url.protocol === "https:") {
+        lien.href = url.href;
+        lien.style.color = "#60a5fa";
+      } else {
+        lien.textContent = "Lien indisponible";
+      }
+
+    } catch (error) {
+
+      lien.textContent = "Lien indisponible";
+
+    }
+
+    card.append(
+      titre,
+      description,
+      informations,
+      categorie,
+      lien
+    );
+
+    container.appendChild(card);
+
+  });
+
+  filterDocuments();
+
+}
+
+
+// ================= RECHERCHE DOCUMENTS =================
+
+function filterDocuments() {
+
+  const recherche = (
+    element("documentSearch")?.value || ""
+  ).toLowerCase();
+
+  const categorie =
+    element("documentFilter")?.value || "all";
+
+  document.querySelectorAll(
+    ".document-card, #docsList .doc"
+  ).forEach(card => {
+
+    const texte = card.textContent.toLowerCase();
+
+    const correspondRecherche =
+      texte.includes(recherche);
+
+    const correspondCategorie =
+      categorie === "all" ||
+      texte.includes("matière : " + categorie.toLowerCase());
+
+    card.style.display =
+      correspondRecherche && correspondCategorie
+        ? "block"
+        : "none";
+
+  });
+
+}
+
+
+// ================= ACTIVATION DU FORMULAIRE DOCUMENT =================
+
+const formulaireDocument =
+  document.getElementById("documentForm");
+
+if (formulaireDocument) {
+
+  formulaireDocument.addEventListener(
+    "submit",
+    ajouterDoc
+  );
+
+}
+
+
+// ================= PRÉSENCE AU DÉMARRAGE =================
+
+// Démarre la présence lorsque l'utilisateur est connecté.
+
+const ancienneAfficherApplication = afficherApplication;
+
+afficherApplication = function() {
+
+  ancienneAfficherApplication();
+
+  if (typeof demarrerPresence === "function") {
+    demarrerPresence();
+  }
+
+};
+
+
+// ================= DÉCONNEXION ET NETTOYAGE =================
+
+const ancienneDeconnexion = deconnecter;
+
+deconnecter = async function() {
+
+  await arreterPresence();
+
+  if (typingUnsubscribe) {
+    typingUnsubscribe();
+    typingUnsubscribe = null;
+  }
+
+  if (messagesUnsubscribe) {
+    messagesUnsubscribe();
+    messagesUnsubscribe = null;
+  }
+
+  if (membersUnsubscribe) {
+    membersUnsubscribe();
+    membersUnsubscribe = null;
+  }
+
+  if (documentsUnsubscribe) {
+    documentsUnsubscribe();
+    documentsUnsubscribe = null;
+  }
+
+  if (currentChatId && currentUser) {
+    await definirTyping(false);
+  }
+
+  await ancienneDeconnexion();
+
+};
+
+
+// ================= ÉTAT DE CONNEXION INTERNET =================
+
+function actualiserEtatReseau() {
+
+  const connecte = navigator.onLine;
+
+  const zone = element("networkStatus");
+
+  if (!zone) return;
+
+  zone.textContent = connecte
+    ? "🟢 Connecté à Internet"
+    : "🔴 Hors connexion";
+
+}
+
+window.addEventListener(
+  "online",
+  actualiserEtatReseau
+);
+
+window.addEventListener(
+  "offline",
+  actualiserEtatReseau
+);
+
+actualiserEtatReseau();
+
+
+// ================= PERSISTANCE FIRESTORE =================
+
+// Permet à Firestore de conserver certaines données
+// en cache sur les navigateurs compatibles.
+
+db.enablePersistence({
+  synchronizeTabs: true
+}).catch(error => {
+
+  console.warn(
+    "Persistance hors ligne indisponible :",
+    error.code || error.message
+  );
+
+});
+
+
+// ================= FIN DU JAVASCRIPT =================
+
+</script>
+</body>
+</html>
