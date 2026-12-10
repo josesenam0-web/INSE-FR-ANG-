@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INSE FR ANG 🔥</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+body{margin:0;font-family:Arial;background:#0f172a;color:white;padding:15px}
+.card{background:#1e293b;padding:16px;border-radius:16px;margin-bottom:15px;max-width:520px;margin-left:auto;margin-right:auto}
+input{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:none;background:#0f172a;color:white;box-sizing:border-box}
+button{width:100%;padding:13px;border:none;border-radius:12px;background:#facc15;font-weight:bold;margin-top:8px;cursor:pointer}
+button.green{background:#22c55e} button.red{background:#ef4444;color:white} button.gray{background:#334155;color:white}
+.doc{background:#0f172a;padding:12px;border-radius:10px;margin-top:10px}
+.small{font-size:12px;color:#cbd5e1}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="card" id="authWrap">
+<h2 style="margin:0;color:#facc15">INSE FR ANG 🔥</h2>
+<p class="small">Tous les cours, PDF, Vidéos</p>
+<input id="nom" placeholder="Ton prénom">
+<input id="numero" placeholder="Ton numéro">
+<input id="pass" type="password" placeholder="Mot de passe">
+<input id="codeSecret" placeholder="Code secret">
+<button onclick="inscrire()">Créer un Compte</button>
+<button class="gray" onclick="connecter()">Se Connecter</button>
+<p id="msg" style="color:#f87171"></p>
+</div>
+
+<div class="card hidden" id="dashWrap">
+<h2 id="welcomeTitle">Salut</h2>
+<p class="small" id="userInfo"></p>
+<h3>📂 Documents</h3>
+<div id="docsList"></div>
+<div class="card" id="adminBox" style="display:none;background:#0f172a">
+<h3>🛡️ Admin</h3>
+<h4>En attente</h4>
+<div id="attenteList"></div>
+<h4>Membres</h4>
+<div id="membresList"></div>
+</div>
+<h3>➕ Ajouter un document</h3>
+<input type="file" id="fichier">
+<input id="titreDoc" placeholder="Nom du document">
+<button class="green" onclick="ajouterDoc()">Envoyer</button>
+<p id="uploadMsg" class="small"></p>
+<button class="red" onclick="deconnecter()">Se Déconnecter</button>
+</div>
+
+<script>
+const CODE_SECRET="INSE2026";
+const ADMIN_NUM="70737259";
+const CLOUD_NAME="o9dtboxh";
+const UPLOAD_PRESET="inse-upload";
+const firebaseConfig={apiKey:"AIzaSyB4Y31ltmQFmw9ZSrcftAv5puVX5CvLQqA",authDomain:"inse-fr-ang-d20d3.firebaseapp.com",projectId:"inse-fr-ang-d20d3",storageBucket:"inse-fr-ang-d20d3.firebasestorage.app",messagingSenderId:"1034560533477",appId:"1:1034560533477:web:5c2d5eee8472613317750c"};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.firestore();
+let currentUserDoc=null;
+function emailFromNum(n){ return n+"@inse.local"; }
+function corrigerLien(u){ if(!u) return u; if(u.indexOf(".pdf")!==-1 || u.indexOf(".doc")!==-1){ u=u.replace("/image/upload/","/raw/upload/"); } return u; }
+async function inscrire(){
+  let nom=document.getElementById("nom").value.trim();
+  let num=document.getElementById("numero").value.trim();
+  let pass=document.getElementById("pass").value.trim();
+  let code=document.getElementById("codeSecret").value.trim();
+  let msg=document.getElementById("msg");
+  if(!nom || !num || !pass){ msg.innerText="Remplis tout !"; return; }
+  if(pass.length<6){ msg.innerText="Mot de passe min 6."; return; }
+  if(code!==CODE_SECRET){ msg.innerText="Code secret faux !"; return; }
+  try{
+    let cred=await auth.createUserWithEmailAndPassword(emailFromNum(num),pass);
+    let isAdmin=(num===ADMIN_NUM);
+    await db.collection("users").doc(cred.user.uid).set({nom:nom,numero:num,statut:isAdmin?"valide":"attente",cr:new Date().toISOString()});
+    msg.style.color="#22c55e";
+    msg.innerText=isAdmin?"Compte Admin créé ! Connecte-toi.":"Compte créé ! En attente.";
+    await auth.signOut();
+  }catch(e){ msg.innerText="Erreur: "+e.message; }
+}
+async function connecter(){
+  let num=document.getElementById("numero").value.trim();
+  let pass=document.getElementById("pass").value.trim();
+  let msg=document.getElementById("msg");
+  try{
+    let cred=await auth.signInWithEmailAndPassword(emailFromNum(num),pass);
+    let doc=await db.collection("users").doc(cred.user.uid).get();
+    if(!doc.exists){ msg.innerText="Compte introuvable."; return; }
+    if(doc.data().statut!=="valide"){ msg.innerText="En attente de validation."; await auth.signOut(); return; }
+    currentUserDoc={uid:cred.user.uid, nom:doc.data().nom, numero:doc.data().numero};
+    afficher();
+  }catch(e){ msg.innerText="Numéro ou mot de passe faux."; }
+}
+async function afficher(){
+  if(!currentUserDoc) return;
+  document.getElementById("authWrap").classList.add("hidden");
+  document.getElementById("dashWrap").classList.remove("hidden");
+  document.getElementById("welcomeTitle").innerText="Salut, "+currentUserDoc.nom;
+  document.getElementById("userInfo").innerText=currentUserDoc.numero;
+  if(currentUserDoc.numero===ADMIN_NUM){
+    document.getElementById("adminBox").style.display="block";
+    let snap=await db.collection("users").where("statut","==","attente").get();
+    document.getElementById("attenteList").innerHTML=snap.empty?"<p class='small'>Aucun en attente.</p>":"";
+    snap.forEach(function(d){
+      let u=d.data();
+      document.getElementById("attenteList").innerHTML+='<div class="doc">'+u.nom+' - '+u.numero+' <button class="green" onclick="valider(\''+d.id+'\')">Valider</button> <button class="red" onclick="refuser(\''+d.id+'\')">Refuser</button></div>';
+    });
+    let sm=await db.collection("users").where("statut","==","valide").get();
+    document.getElementById("membresList").innerHTML="<p class='small'>Total : "+sm.size+"</p>";
+    sm.forEach(function(d){
+      let u=d.data();
+      document.getElementById("membresList").innerHTML+='<div class="doc">'+u.nom+' - '+u.numero+'</div>';
+    });
+  }
+  let sd=await db.collection("docs").orderBy("cr","desc").limit(50).get();
+  document.getElementById("docsList").innerHTML="";
+  if(sd.empty){ document.getElementById("docsList").innerHTML="<p class='small'>Aucun document pour le moment.</p>"; }
+  sd.forEach(function(d){
+    let doc=d.data();
+    document.getElementById("docsList").innerHTML+='<div class="doc"><b>'+doc.titre+'</b><br><span class="small">Par '+doc.auteur+' • '+doc.date+'</span><br><a href="'+corrigerLien(doc.data)+'" target="_blank" style="color:#facc15">Ouvrir / Télécharger</a></div>';
+  });
+}
+async function valider(uid){ await db.collection("users").doc(uid).update({statut:"valide"}); alert("Validé !"); afficher(); }
+async function refuser(uid){ await db.collection("users").doc(uid).delete(); alert("Refusé."); afficher(); }
+async function deconnecter(){ await auth.signOut(); location.reload(); }
+async function ajouterDoc(){
+  let f=document.getElementById("fichier").files[0];
+  let titre=document.getElementById("titreDoc").value.trim() || (f?f.name:"Document");
+  let msg=document.getElementById("uploadMsg");
+  if(!f){ alert("Choisis un fichier !"); return; }
+  msg.innerText="Envoi en cours... Ne ferme pas.";
+  try{
+    let form=new FormData();
+    form.append("file",f);
+    form.append("upload_preset",UPLOAD_PRESET);
+    let lower=f.name.toLowerCase();
+    let isRaw=lower.endsWith(".pdf") || lower.endsWith(".doc") || lower.endsWith(".docx");
+    let endpoint=isRaw?"raw":"auto";
+    let res=await fetch("https://api.cloudinary.com/v1_1/"+CLOUD_NAME+"/"+endpoint+"/upload",{method:"POST",body:form});
+    let json=await res.json();
+    if(!json.secure_url){ msg.innerText="Erreur Cloudinary : "+(json.error && json.error.message ? json.error.message : "Vérifie preset inse-upload en Unsigned"); return; }
+    await db.collection("docs").add({titre:titre,auteur:currentUserDoc.nom,date:new Date().toLocaleDateString(),data:json.secure_url,[STRIPPED] Date().toISOString()});
+    msg.innerText="Envoyé !";
+    alert("Envoyé !");
+    afficher();
+  }catch(e){ msg.innerText="Erreur : "+e.message; }
+}
+auth.onAuthStateChanged(async function(user){
+  if(user){
+    let doc=await db.collection("users").doc(user.uid).get();
+    if(doc.exists() && doc.data().statut==="valide"){
+      currentUserDoc={uid:user.uid, nom:doc.data().nom, numero:doc.data().numero};
+      afficher();
+    }
+  }
+});
+</script>
+</body>
+</html>
