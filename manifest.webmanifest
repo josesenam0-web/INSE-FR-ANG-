@@ -1,0 +1,21 @@
+
+{
+  "name": "INSE FR ANG",
+  "short_name": "INSE FR ANG",
+  "description": "Plateforme éducative privée INSE FR ANG",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080808",
+  "theme_color": "#D4AF37",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
