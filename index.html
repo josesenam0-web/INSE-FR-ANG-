@@ -1,501 +1,212 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0b0b">
-<link rel="manifest" href="manifest.webmanifest">
-<title>INSE FR ANG 🔥</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INSE FR ANG 🔥 - Cours, PDF, Vidéos</title>
+<meta name="description" content="Rejoins INSE FR ANG ! Tous les cours, PDF, vidéos 10 à 20 Méga.">
+
+<!-- APERÇU WHATSAPP / FACEBOOK - PHOTO OPTIMISÉE 1200x630 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="INSE FR ANG">
+<meta property="og:title" content="INSE FR ANG 🔥 - Rejoins-nous !">
+<meta property="og:description" content="Tous les cours, PDF, vidéos 10 à 20 Méga. Crée ton compte avec ton numéro et ton code secret INSE2026.">
+<meta property="og:url" content="https://josesenam0-web.github.io/INSE-FR-ANG-/">
+<meta property="og:image" content="https://res.cloudinary.com/o9dtboxh/image/upload/w_1200,h_630,c_fill,q_auto,f_jpg/v1796847826/IMG-20261209-WA0552.jpg">
+<meta property="og:image:secure_url" content="https://res.cloudinary.com/o9dtboxh/image/upload/w_1200,h_630,c_fill,q_auto,f_jpg/v1796847826/IMG-20261209-WA0552.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="INSE FR ANG - Cours, PDF, Vidéos">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="INSE FR ANG 🔥 - Rejoins-nous !">
+<meta name="twitter:description" content="Tous les cours, PDF, vidéos 10 à 20 Méga.">
+<meta name="twitter:image" content="https://res.cloudinary.com/o9dtboxh/image/upload/w_1200,h_630,c_fill,q_auto,f_jpg/v1796847826/IMG-20261209-WA0552.jpg">
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b0b0b;color:#f5f5f5;font-family:Arial,sans-serif}
-header{background:#151515;padding:17px;text-align:center;border-bottom:1px solid #725c20;position:sticky;top:0;z-index:5}
-h1{margin:0;color:#d4af37}
-.sub,.small{font-size:12px;color:#aaa}
-.container{max-width:850px;margin:auto;padding:15px}
-.card{background:#171717;padding:17px;border-radius:15px;margin-bottom:15px;border:1px solid #302817}
-input,textarea,select{width:100%;padding:12px;margin:7px 0;border-radius:9px;border:1px solid #393939;background:#101010;color:white}
-textarea{min-height:75px;resize:vertical}
-button{padding:11px;border:0;border-radius:9px;background:#d4af37;color:#111;font-weight:bold;cursor:pointer;margin:4px 2px}
-button.gray{background:#333;color:white}
-button.red{background:#a83232;color:white}
-button.green{background:#247a45;color:white}
-button:disabled{opacity:.5}
-.hidden{display:none!important}
-.nav{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
-.nav button{flex:1;min-width:100px}
-.section{display:none}
-.section.active{display:block}
-.doc,.member,.book,.message{background:#101010;padding:13px;border-radius:10px;margin:9px 0;border:1px solid #302817}
-.book h3,.gold{color:#d4af37}
-a{color:#e8c85b}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.tag{font-size:11px;color:#d4af37}
-.message{max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere}
-.message.mine{margin-left:auto;border-color:#8d722b;background:#252015}
-#chatMessages{height:300px;overflow-y:auto;display:flex;flex-direction:column;padding:8px;background:#0e0e0e;border-radius:10px}
-#chatTitle{color:#d4af37}
-progress{width:100%}
-.status{color:#70d995;font-size:11px}
+body{
+  margin:0;font-family:Arial,sans-serif;color:white;
+  background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url('https://res.cloudinary.com/o9dtboxh/image/upload/v1796847826/IMG-20261209-WA0552.jpg');
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+  min-height:100vh;
+}
+header{background:rgba(30,41,59,0.95);padding:15px;text-align:center;position:sticky;top:0;z-index:10}
+h1{margin:0;color:#facc15} .sub{color:#e2e8f0;font-size:13px}
+.container{max-width:480px;margin:auto;padding:15px;position:relative;z-index:2}
+.card{background:rgba(30,41,59,0.95);padding:16px;border-radius:14px;margin-bottom:15px}
+input{width:100%;padding:12px;margin:7px 0;border-radius:10px;border:none;background:#0f172a;color:white}
+button{width:100%;padding:12px;border:none;border-radius:10px;background:#facc15;font-weight:bold;cursor:pointer;margin-top:8px}
+button.green{background:#22c55e} button.red{background:#ef4444;color:white} button.gray{background:#334155;color:white}
+.doc{background:#0f172a;padding:12px;border-radius:10px;margin-top:10px}
+.small{font-size:12px;color:#cbd5e1}
+.hidden{display:none}
+progress{width:100%;margin-top:8px}
 </style>
 </head>
-
 <body>
-<header>
-<h1>INSE FR ANG 🔥</h1>
-<div class="sub">LE SAVOIR • LA COMMUNICATION • LE PARTAGE</div>
-</header>
-
-<main class="container">
-
-<!-- CONNEXION -->
+<header><h1>INSE FR ANG 🔥</h1><div class="sub">Cours, PDF, Vidéos 10 à 20 Méga</div></header>
+<div class="container">
 <div id="authBox" class="card">
-<h2 class="gold">Bienvenue sur INSE FR ANG</h2>
-<p class="small">Connecte-toi ou crée ton compte pour rejoindre la communauté.</p>
-
-<input id="nom" placeholder="Ton prénom ou pseudo">
-<input id="numero" inputmode="numeric" placeholder="Ton numéro de téléphone">
-<input id="pass" type="password" placeholder="Mot de passe (6 caractères minimum)">
-<input id="codeSecret" placeholder="Code d'inscription">
-
-<button onclick="inscrire()">Créer un compte</button>
-<button class="gray" onclick="connecter()">Se connecter</button>
-
-<p id="msg"></p>
+<h2>Se Connecter / Créer un Compte</h2>
+<input id="nom" placeholder="Ton prénom / pseudo">
+<input id="numero" placeholder="Ton numéro (ex: 70737259)">
+<input id="pass" type="password" placeholder="Mot de passe (min 6 caractères)">
+<input id="codeSecret" placeholder="Code secret">
+<button onclick="inscrire()">Créer un Compte</button>
+<button class="gray" onclick="connecter()">Se Connecter</button>
+<p id="msg" style="color:#f87171"></p>
 </div>
-
-<!-- APPLICATION -->
-<div id="appBox" class="hidden">
-
-<div class="card">
-<h2>Bienvenue, <span id="userName" class="gold"></span> 👋</h2>
-<p class="small">
-Numéro : <span id="userNum"></span> ·
-<span id="userRole"></span>
-</p>
-
-<p id="networkStatus" class="status">Vérification de la connexion...</p>
-<button class="red" onclick="deconnecter()">Se déconnecter</button>
+<div id="dashBox" class="card hidden">
+<h2>Bienvenue, <span id="userName"></span> 👋</h2>
+<p class="small">Numéro : <span id="userNum"></span> | <span id="userRole"></span></p>
+<button class="red" onclick="deconnecter()">Se Déconnecter</button>
+<div id="adminBox" class="hidden" style="margin-top:15px;border-top:1px solid #334155;padding-top:10px">
+<h3>🛡️ Panneau Admin</h3>
+<h4>⏳ En attente de validation</h4><div id="attenteList"></div>
+<h4 style="margin-top:15px">👥 Tous les membres qui ont adhéré</h4><div id="membresList"></div>
 </div>
-
-<div class="nav">
-<button onclick="showSection('home')">Accueil</button>
-<button onclick="showSection('library')">📚 Bibliothèque</button>
-<button onclick="showSection('messaging')">💬 Messages</button>
-<button onclick="showSection('documents')">📁 Documents</button>
-<button onclick="showSection('members')">👥 Membres</button>
-</div>
-
-<!-- ACCUEIL -->
-<section id="home" class="section active">
-<div class="card">
-<h2 class="gold">Bienvenue dans ta communauté 🌍</h2>
-<p>Apprends, échange et partage tes connaissances avec les membres de INSE FR ANG.</p>
-
-<div class="grid">
-<div class="book">
-<h3>📚 Bibliothèque</h3>
-<p class="small">Découvre des livres éducatifs du monde entier.</p>
-<button onclick="showSection('library')">Explorer</button>
-</div>
-
-<div class="book">
-<h3>💬 Messagerie</h3>
-<p class="small">Discute avec les autres membres.</p>
-<button onclick="showSection('messaging')">Discuter</button>
-</div>
-
-<div class="book">
-<h3>📁 Documents</h3>
-<p class="small">Partage tes cours et fichiers.</p>
-<button onclick="showSection('documents')">Consulter</button>
-</div>
-
-<div class="book">
-<h3>👥 Communauté</h3>
-<p class="small">Découvre les membres inscrits.</p>
-<button onclick="showSection('members')">Voir les membres</button>
+<h3 style="margin-top:20px">Ajouter un document - 10 à 20 Méga</h3>
+<p class="small">PDF, Vidéo, Photo. Choisis ton fichier direct.</p>
+<input type="file" id="fichier">
+<input id="titreDoc" placeholder="Nom du document">
+<button class="green" onclick="ajouterDoc()">Envoyer le fichier</button>
+<progress id="prog" value="0" max="100" class="hidden"></progress>
+<p id="uploadMsg" class="small"></p>
+<h3 style="margin-top:20px">Documents de tout le monde</h3>
+<div id="docsList"></div>
 </div>
 </div>
-</div>
-
-<div id="adminBox" class="card hidden">
-<h3 class="gold">🛡️ Administration</h3>
-<div id="attenteList"></div>
-</div>
-  </section>
-  
-<!-- ================= BIBLIOTHÈQUE MONDIALE ================= -->
-<section id="library" class="page-section" style="display:none;">
-
-  <div class="section-header">
-    <h2>🌍 Bibliothèque mondiale</h2>
-    <p>Explore des livres, cours et ressources éducatives du monde entier.</p>
-  </div>
-
-  <div class="library-search">
-    <input
-      type="text"
-      id="librarySearch"
-      placeholder="🔎 Rechercher un livre, une matière..."
-      oninput="filterLibraries()"
-    >
-
-    <select id="libraryCategory" onchange="filterCategory()">
-      <option value="all">Toutes les matières</option>
-      <option value="mathematics">Mathématiques</option>
-      <option value="science">Sciences</option>
-      <option value="literature">Littérature</option>
-      <option value="history">Histoire</option>
-      <option value="language">Langues</option>
-      <option value="technology">Informatique</option>
-      <option value="education">Éducation</option>
-    </select>
-  </div>
-
-  <div class="library-intro">
-    <h3>📚 Ressources disponibles</h3>
-    <p>
-      Découvre des plateformes éducatives proposant des livres,
-      des cours et des documents pour approfondir tes connaissances.
-    </p>
-  </div>
-
-  <div id="libraryGrid" class="library-grid">
-
-    <div class="library-card" data-category="education">
-      <div class="library-icon">📘</div>
-      <h3>OpenStax</h3>
-      <p>Manuels scolaires et universitaires gratuits.</p>
-      <span class="library-tag">Éducation</span>
-      <a href="https://openstax.org/" target="_blank" rel="noopener">
-        Consulter la bibliothèque →
-      </a>
-    </div>
-
-    <div class="library-card" data-category="literature">
-      <div class="library-icon">📖</div>
-      <h3>Project Gutenberg</h3>
-      <p>Des milliers de livres numériques du domaine public.</p>
-      <span class="library-tag">Littérature</span>
-      <a href="https://www.gutenberg.org/" target="_blank" rel="noopener">
-        Lire les livres →
-      </a>
-    </div>
-
-    <div class="library-card" data-category="education">
-      <div class="library-icon">🌐</div>
-      <h3>Wikibooks</h3>
-      <p>Livres pédagogiques collaboratifs et gratuits.</p>
-      <span class="library-tag">Éducation</span>
-      <a href="https://fr.wikibooks.org/" target="_blank" rel="noopener">
-        Explorer les livres →
-      </a>
-    </div>
-
-    <div class="library-card" data-category="science">
-      <div class="library-icon">🔬</div>
-      <h3>LibreTexts</h3>
-      <p>Ressources en sciences, chimie, biologie et physique.</p>
-      <span class="library-tag">Sciences</span>
-      <a href="https://libretexts.org/" target="_blank" rel="noopener">
-        Découvrir →
-      </a>
-    </div>
-
-    <div class="library-card" data-category="education">
-      <div class="library-icon">🎓</div>
-      <h3>Open Textbook Library</h3>
-      <p>Manuels universitaires ouverts et gratuits.</p>
-      <span class="library-tag">Éducation</span>
-      <a href="https://open.umn.edu/opentextbooks/" target="_blank" rel="noopener">
-        Voir les manuels →
-      </a>
-    </div>
-
-    <div class="library-card" data-category="history">
-      <div class="library-icon">🏛️</div>
-      <h3>Internet Archive</h3>
-      <p>Archives numériques, livres et documents historiques.</p>
-      <span class="library-tag">Histoire</span>
-      <a href="https://archive.org/details/texts" target="_blank" rel="noopener">
-        Explorer les archives →
-      </a>
-    </div>
-
-    <div class="library-card" data-category="education">
-      <div class="library-icon">🌍</div>
-      <h3>OAPEN Library</h3>
-      <p>Livres universitaires en accès ouvert.</p>
-      <span class="library-tag">Éducation</span>
-      <a href="https://www.oapen.org/" target="_blank" rel="noopener">
-        Accéder aux livres →
-      </a>
-    </div>
-
-    <div class="library-card" data-category="education">
-      <div class="library-icon">🌍</div>
-      <h3>AJOL</h3>
-      <p>Revues scientifiques et publications africaines.</p>
-      <span class="library-tag">Recherche</span>
-      <a href="https://www.ajol.info/" target="_blank" rel="noopener">
-        Consulter les publications →
-      </a>
-    </div>
-
-    <div class="library-card" data-category="mathematics">
-      <div class="library-icon">➗</div>
-      <h3>Mathématiques</h3>
-      <p>Manuels et ressources pour apprendre les mathématiques.</p>
-      <span class="library-tag">Mathématiques</span>
-      <a href="https://openstax.org/subjects/math" target="_blank" rel="noopener">
-        Apprendre →
-      </a>
-    </div>
-
-    <div class="library-card" data-category="technology">
-      <div class="library-icon">💻</div>
-      <h3>Informatique</h3>
-      <p>Livres et supports pour découvrir la programmation.</p>
-      <span class="library-tag">Technologie</span>
-      <a href="https://github.com/EbookFoundation/free-programming-books" target="_blank" rel="noopener">
-        Voir les ressources →
-      </a>
-    </div>
-
-    <div class="library-card" data-category="language">
-      <div class="library-icon">🗣️</div>
-      <h3>Langues</h3>
-      <p>Ressources pour apprendre différentes langues.</p>
-      <span class="library-tag">Langues</span>
-      <a href="https://www.gutenberg.org/" target="_blank" rel="noopener">
-        Découvrir →
-      </a>
-    </div>
-
-    <div class="library-card" data-category="science">
-      <div class="library-icon">🧪</div>
-      <h3>Sciences naturelles</h3>
-      <p>Documents et manuels de sciences naturelles.</p>
-      <span class="library-tag">Sciences</span>
-      <a href="https://openstax.org/subjects/science" target="_blank" rel="noopener">
-        Explorer →
-      </a>
-    </div>
-
-  </div>
-
-  <p id="noLibraryResult" style="display:none; text-align:center;">
-    Aucun résultat trouvé pour cette recherche.
-  </p>
-
-  <div class="library-note">
-    <p>
-      💡 <strong>Information :</strong> INSE FR ANG donne accès à
-      des ressources externes. Les conditions de lecture et de
-      téléchargement dépendent de chaque plateforme.
-    </p>
-  </div>
-
-</section>
-<!-- =============== FIN BIBLIOTHÈQUE MONDIALE =============== -->
-      
-<!-- ================= MESSAGERIE PRIVÉE ================= -->
-<section id="messages" class="page-section" style="display:none;">
-
-  <div class="section-header">
-    <h2>💬 Messagerie privée</h2>
-    <p>Discute en privé avec les autres membres de INSE FR ANG.</p>
-  </div>
-
-  <div class="chat-container">
-
-    <div class="chat-header">
-      <div>
-        <h3 id="chatUserName">Sélectionne un membre</h3>
-        <span id="chatUserStatus">Aucune conversation ouverte</span>
-      </div>
-      <div class="chat-avatar">👤</div>
-    </div>
-
-    <div id="chatMessages" class="chat-messages">
-      <div class="empty-chat">
-        <div style="font-size:45px;">💬</div>
-        <p>Choisis un membre pour commencer une conversation.</p>
-      </div>
-    </div>
-
-    <div id="typingIndicator" class="typing-indicator"></div>
-
-    <form id="messageForm" class="message-form">
-      <input
-        type="text"
-        id="messageInput"
-        placeholder="Écris ton message..."
-        autocomplete="off"
-        required
-      >
-      <button type="submit" id="sendMessageBtn">➤</button>
-    </form>
-
-  </div>
-
-</section>
-<!-- =============== FIN MESSAGERIE PRIVÉE =============== -->
-
-
-<!-- ================= LISTE DES MEMBRES ================= -->
-<section id="members" class="page-section" style="display:none;">
-
-  <div class="section-header">
-    <h2>👥 Membres</h2>
-    <p>Découvre les membres inscrits sur INSE FR ANG.</p>
-  </div>
-
-  <div class="members-toolbar">
-    <input
-      type="text"
-      id="memberSearch"
-      placeholder="🔎 Rechercher un membre..."
-      oninput="filterMembers()"
-    >
-
-    <button type="button" onclick="chargerMembres()">
-      🔄 Actualiser
-    </button>
-  </div>
-
-  <div id="membersGrid" class="members-grid">
-    <div class="loading-message">
-      Chargement des membres...
-    </div>
-  </div>
-
-</section>
-<!-- =============== FIN LISTE DES MEMBRES =============== -->
-
-
-<!-- ================= ESPACE DOCUMENTS ================= -->
-<section id="documents" class="page-section" style="display:none;">
-
-  <div class="section-header">
-    <h2>📂 Documents</h2>
-    <p>Partage et consulte des documents éducatifs.</p>
-  </div>
-
-  <div class="document-upload-box">
-
-    <h3>📤 Partager un document</h3>
-
-    <form id="documentForm">
-
-      <div class="form-group">
-        <label for="documentTitle">Titre du document</label>
-        <input
-          type="text"
-          id="documentTitle"
-          placeholder="Exemple : Cours de littérature"
-          required
-        >
-      </div>
-
-      <div class="form-group">
-        <label for="documentDescription">Description</label>
-        <textarea
-          id="documentDescription"
-          placeholder="Décris brièvement le document..."
-          rows="3"
-        ></textarea>
-      </div>
-
-      <div class="form-group">
-        <label for="documentCategory">Matière</label>
-        <select id="documentCategory" required>
-          <option value="">Choisir une matière</option>
-          <option value="Français">Français</option>
-          <option value="Anglais">Anglais</option>
-          <option value="Mathématiques">Mathématiques</option>
-          <option value="Sciences">Sciences</option>
-          <option value="Histoire">Histoire</option>
-          <option value="Géographie">Géographie</option>
-          <option value="Informatique">Informatique</option>
-          <option value="Autre">Autre</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="documentFile">Choisir un fichier</label>
-        <input
-          type="file"
-          id="documentFile"
-          accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png"
-          required
-        >
-        <small>Formats autorisés selon la configuration du stockage.</small>
-      </div>
-
-      <button type="submit" id="uploadDocumentBtn">
-        📤 Envoyer le document
-      </button>
-
-      <div id="uploadProgress" class="upload-progress" style="display:none;">
-        <div id="uploadProgressBar"></div>
-      </div>
-
-      <p id="uploadStatus"></p>
-
-    </form>
-
-  </div>
-
-  <div class="documents-list-section">
-    <h3>📚 Documents partagés</h3>
-
-    <div class="documents-toolbar">
-      <input
-        type="text"
-        id="documentSearch"
-        placeholder="🔎 Rechercher un document..."
-        oninput="filterDocuments()"
-      >
-
-      <select id="documentFilter" onchange="filterDocuments()">
-        <option value="all">Toutes les matières</option>
-        <option value="Français">Français</option>
-        <option value="Anglais">Anglais</option>
-        <option value="Mathématiques">Mathématiques</option>
-        <option value="Sciences">Sciences</option>
-        <option value="Histoire">Histoire</option>
-        <option value="Géographie">Géographie</option>
-        <option value="Informatique">Informatique</option>
-        <option value="Autre">Autre</option>
-      </select>
-    </div>
-
-    <div id="documentsGrid" class="documents-grid">
-      <div class="loading-message">
-        Chargement des documents...
-      </div>
-    </div>
-
-  </div>
-
-</section>
-<!-- =============== FIN ESPACE DOCUMENTS =============== -->
-
-
-</main>
-</div>
-
-<!-- ================= DÉBUT JAVASCRIPT ================= -->
 <script>
+const CODE_SECRET = "INSE2026";
+const ADMIN_NUM = "70737259";
+const CLOUD_NAME = "o9dtboxh";
+const UPLOAD_PRESET = "inse-upload";
+const firebaseConfig = {
+  apiKey: "AIzaSyB4Y31ltmQFmw9ZSrcftAv5puVX5CvLQqA",
+  authDomain: "inse-fr-ang-d20d3.firebaseapp.com",
+  projectId: "inse-fr-ang-d20d3",
+  storageBucket: "inse-fr-ang-d20d3.firebasestorage.app",
+  messagingSenderId: "1034560533477",
+  appId: "1:1034560533477:web:5c2d5eee8472613317750c"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+let currentUserDoc = null;
+function emailFromNum(num){ return num + "@inse.local"; }
+function corrigerLien(url){
+  if(!url) return url;
+  let u = url;
+  if(u.includes(".pdf") || u.includes(".doc") || u.includes(".zip")){
+    u = u.replace("/image/upload/", "/raw/upload/");
+  }
+  return u;
+}
+async function inscrire(){
+  let nom=document.getElementById("nom").value.trim();
+  let num=document.getElementById("numero").value.trim();
+  let pass=document.getElementById("pass").value.trim();
+  let code=document.getElementById("codeSecret").value.trim();
+  let msg=document.getElementById("msg");
+  if(!nom||!num||!pass){msg.innerText="Remplis tout !";return;}
+  if(pass.length<6){msg.innerText="Mot de passe min 6 caractères.";return;}
+  if(code!==CODE_SECRET){msg.innerText="❌ Code secret faux !";return;}
+  try{
+    let cred = await auth.createUserWithEmailAndPassword(emailFromNum(num), pass);
+    let isAdmin = (num===ADMIN_NUM);
+    await db.collection("users").doc(cred.user.uid).set({nom, numero:num, statut:isAdmin?"valide":"attente", created:new Date().toISOString()});
+    msg.style.color="#22c55e";
+    msg.innerText = isAdmin ? "Compte Admin créé ! Connecte-toi." : "Compte créé ! En attente de validation.";
+    await auth.signOut();
+  }catch(e){ msg.innerText="Erreur: "+e.message; }
+}
+async function connecter(){
+  let num=document.getElementById("numero").value.trim();
+  let pass=document.getElementById("pass").value.trim();
+  let msg=document.getElementById("msg");
+  try{
+    let cred = await auth.signInWithEmailAndPassword(emailFromNum(num), pass);
+    let doc = await db.collection("users").doc(cred.user.uid).get();
+    if(!doc.exists){ msg.innerText="Compte introuvable."; return; }
+    if(doc.data().statut!=="valide"){ msg.innerText="⏳ En attente de validation."; await auth.signOut(); return; }
+    currentUserDoc = {uid: cred.user.uid, ...doc.data()};
+    afficher();
+  }catch(e){ msg.innerText="Numéro ou mot de passe faux."; }
+}
+async function afficher(){
+  if(!currentUserDoc) return;
+  document.getElementById("authBox").classList.add("hidden");
+  document.getElementById("dashBox").classList.remove("hidden");
+  document.getElementById("userName").innerText=currentUserDoc.nom;
+  document.getElementById("userNum").innerText=currentUserDoc.numero;
+  document.getElementById("userRole").innerText = currentUserDoc.numero===ADMIN_NUM ? "ADMIN" : "MEMBRE";
+  if(currentUserDoc.numero===ADMIN_NUM){
+    document.getElementById("adminBox").classList.remove("hidden");
+    let snap = await db.collection("users").where("statut","==","attente").get();
+    document.getElementById("attenteList").innerHTML = snap.empty ? "<p class='small'>Aucun en attente.</p>" : "";
+    snap.forEach(d=>{
+      let u=d.data();
+      document.getElementById("attenteList").innerHTML += `<div class="doc">${u.nom} - ${u.numero} <button class="green" onclick="valider('${d.id}')">Valider ✅</button> <button class="red" onclick="refuser('${d.id}')">Refuser ❌</button></div>`;
+    });
+    let snapMembres = await db.collection("users").where("statut","==","valide").get();
+    document.getElementById("membresList").innerHTML = snapMembres.empty ? "<p class='small'>Aucun membre.</p>" : "<p class='small'>Total : "+snapMembres.size+" membres</p>";
+    snapMembres.forEach(d=>{
+      let u=d.data();
+      document.getElementById("membresList").innerHTML += `<div class="doc">👤 ${u.nom} - ${u.numero} ${u.numero===ADMIN_NUM ? "(ADMIN)" : ""} <button class="red" onclick="supprimerMembre('${d.id}')">Supprimer</button></div>`;
+    });
+  }
+  let snapDocs = await db.collection("docs").orderBy("created","desc").limit(100).get();
+  document.getElementById("docsList").innerHTML = snapDocs.empty ? "<p class='small'>Aucun document.</p>" : "";
+  snapDocs.forEach(d=>{
+    let doc=d.data();
+    let lienCorrige = corrigerLien(doc.data);
+    document.getElementById("docsList").innerHTML += `<div class="doc"><b>${doc.titre}</b><br><span class="small">Par ${doc.auteur} - ${doc.date} - ${doc.taille}</span><br><a href="${lienCorrige}" target="_blank" download style="color:#60a5fa">📥 Télécharger / Ouvrir</a></div>`;
+  });
+}
+async function valider(uid){ await db.collection("users").doc(uid).update({statut:"valide"}); alert("Validé !"); afficher(); }
+async function refuser(uid){ await db.collection("users").doc(uid).delete(); alert("Refusé."); afficher(); }
+async function supprimerMembre(uid){ if(confirm("Supprimer ce membre ?")){ await db.collection("users").doc(uid).delete(); alert("Membre supprimé."); afficher(); } }
+async function deconnecter(){ await auth.signOut(); location.reload(); }
+async function ajouterDoc(){
+  let f=document.getElementById("fichier").files[0];
+  let titre=document.getElementById("titreDoc").value.trim()||(f?f.name:"Document");
+  let msg=document.getElementById("uploadMsg");
+  let prog=document.getElementById("prog");
+  if(!f){alert("Choisis un fichier !");return;}
+  let tailleMo = (f.size/1024/1024).toFixed(1);
+  if(f.size>100*1024*1024){alert("Trop gros ! Max 100 Méga.");return;}
+  msg.innerText="⏳ Envoi en cours... "+tailleMo+" Méga, ne ferme pas.";
+  prog.classList.remove("hidden"); prog.value=10;
+  try{
+    let form = new FormData();
+    form.append("file", f);
+    form.append("upload_preset", UPLOAD_PRESET);
+    let isRaw = f.name.toLowerCase().endsWith(".pdf") || f.name.toLowerCase().endsWith(".doc") || f.name.toLowerCase().endsWith(".docx") || f.name.toLowerCase().endsWith(".zip") || f.name.toLowerCase().endsWith(".ppt") || f.name.toLowerCase().endsWith(".xls") || f.name.toLowerCase().endsWith(".xlsx");
+    let endpoint = isRaw ? "raw" : "auto";
+    let res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${endpoint}/upload`, {method:"POST", body:form});
+    let json = await res.json();
+    if(!json.secure_url){ msg.innerText="❌ Erreur Cloudinary : "+(json.error?.message || "Vérifie preset inse-upload en Unsigned"); return; }
+    prog.value=90;
+    await db.collection("docs").add({titre, auteur:currentUserDoc.nom, date:new Date().toLocaleDateString(), data:json.secure_url, taille:tailleMo+" Méga", created:new Date().toISOString()});
+    prog.value=100;
+    msg.innerText="✅ Envoyé ! "+tailleMo+" Méga";
+    alert("Envoyé !");
+    afficher();
+  }catch(e){ msg.innerText="❌ Erreur : "+e.message; }
+}
+auth.onAuthStateChanged(async (user)=>{
+  if(user){
+    let doc = await db.collection("users").doc(user.uid).get();
+    if(doc.exists() && doc.data().statut==="valide"){ currentUserDoc={uid:user.uid, ...doc.data()}; afficher(); }
+  }
+});
 </script>
 </body>
 </html>
-  
