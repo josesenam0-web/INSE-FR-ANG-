@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INSE FR ANG PRO</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+:root {
+  --or: #d4af37;
+  --fond: #181818;
+  --gris: #252525;
+}
+
+body {
+  background: #101010;
+  color: white;
+  min-height: 100vh;
+}
+
+/* EN-TÊTE */
+.header {
+  background: var(--fond);
+  border-bottom: 2px solid var(--or);
+  padding: 20px 15px;
+  text-align: center;
+}
+
+.header h2 {
+  color: white;
+  font-size: 25px;
+}
+
+.header h2 span {
+  color: var(--or);
+}
+
+.header p {
+  color: #aaa;
+  font-size: 12px;
+  margin-top: 7px;
+}
+
+/* CONNEXION */
+.connexion {
+  max-width: 420px;
+  margin: 35px auto;
+  padding: 25px;
+  text-align: center;
+}
+
+.connexion h2 {
+  color: var(--or);
+  margin-bottom: 12px;
+}
+
+.connexion p {
+  color: #bbb;
+  margin-bottom: 18px;
+}
+
+.connexion input {
+  width: 100%;
+  padding: 14px;
+  margin: 8px 0;
+  border: 1px solid #444;
+  border-radius: 8px;
+  background: var(--gris);
+  color: white;
+}
+
+.connexion button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  background: var(--or);
+  color: black;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* TABLEAU DE BORD */
+.bienvenue {
+  padding: 25px 15px;
+  text-align: center;
+}
+
+.bienvenue h2 {
+  color: var(--or);
+  margin-bottom: 10px;
+}
+
+.bienvenue p {
+  color: #aaa;
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  padding: 15px;
+}
+
+.carte {
+  background: var(--fond);
+  border: 1px solid #383838;
+  border-radius: 12px;
+  padding: 22px 12px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.carte h3 {
+  color: var(--or);
+  margin-bottom: 10px;
+}
+
+.carte p {
+  color: #aaa;
+  font-size: 13px;
+}
+
+.carte:active {
+  transform: scale(0.97);
+}
+</style>
+</head>
+
+<body>
+
+<!-- P2 : EN-TÊTE -->
+<header class="header">
+  <h2>INSE <span>FR ANG</span> 🔥</h2>
+  <p>Apprendre • Partager • Progresser</p>
+</header>
+
+<!-- P3 : CONNEXION -->
+<section class="connexion" id="connexion">
+  <h2>Bienvenue sur INSE FR ANG</h2>
+  <p>Connecte-toi pour accéder à la plateforme.</p>
+
+  <input type="text" id="nom" placeholder="Ton nom">
+  <input type="tel" id="telephone" placeholder="Ton numéro de téléphone">
+  <input type="password" id="motdepasse" placeholder="Ton mot de passe">
+
+  <button onclick="seConnecter()">Se connecter</button>
+  <p id="message"></p>
+</section>
+
+<!-- P4 : TABLEAU DE BORD -->
+<main id="accueil" style="display:none;">
+
+  <div class="bienvenue">
+    <h2>Bienvenue sur INSE FR ANG 🔥</h2>
+    <p>Ton espace d'apprentissage et de partage.</p>
+  </div>
+
+  <div class="grille">
+
+    <div class="carte" onclick="ouvrirPage('langues')">
+      <h3>🌍 Langues</h3>
+      <p>Français et Anglais</p>
+    </div>
+
+    <div class="carte" onclick="ouvrirPage('ia')">
+      <h3>🤖 Prof IA</h3>
+      <p>Pose tes questions</p>
+    </div>
+
+    <div class="carte" onclick="ouvrirPage('discussion')">
+      <h3>💬 Discussions</h3>
+      <p>Échange avec les membres</p>
+    </div>
+
+    <div class="carte" onclick="ouvrirPage('bibliotheque')">
+      <h3>📚 Bibliothèque</h3>
+      <p>Livres et documents</p>
+    </div>
+
+    <div class="carte" onclick="ouvrirPage('universites')">
+      <h3>🎓 Universités</h3>
+      <p>Découvre les établissements</p>
+    </div>
+
+    <div class="carte" onclick="ouvrirPage('litterature')">
+      <h3>✍️ Littérature</h3>
+      <p>Poèmes et écrivains</p>
+    </div>
+
+  </div>
+</main>
+
+</body>
+</html>
