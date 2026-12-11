@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INSE FR ANG 🔥 - Plateforme</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Segoe UI',Arial,sans-serif;color:#fff;background:#070b14;padding-bottom:100px;min-height:100vh;overflow-x:hidden}
+/* Animation d'entrée */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes shine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(34,197,94,.5)}100%{box-shadow:0 0 0 10px rgba(34,197,94,0)}}
+header{background:linear-gradient(135deg,#0f172a,#4c1d95,#be123c,#f97316);background-size:300% 300%;animation:gradientMove 8s ease infinite;padding:24px 15px 20px;text-align:center;position:sticky;top:0;z-index:20;box-shadow:0 12px 35px rgba(0,0,0,.6);border-bottom-left-radius:26px;border-bottom-right-radius:26px}
+@keyframes gradientMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+header img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 0 0 4px rgba(250,204,21,.35),0 12px 30px rgba(0,0,0,.6);animation:float 3s ease-in-out infinite;transition:.3s;cursor:pointer}
+header img:hover{transform:scale(1.12) rotate(3deg)}
+h1{margin:10px 0 2px;font-size:30px;font-weight:900;letter-spacing:.5px;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+.sub{font-size:14px;color:#fff;opacity:.95}
+.stats{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.stats div{background:rgba(255,255,255,.15);backdrop-filter:blur(8px);padding:9px 14px;border-radius:16px;min-width:76px;transition:.3s;cursor:pointer;border:1px solid rgba(255,255,255,.2)}
+.stats div:hover{transform:translateY(-5px) scale(1.05);background:rgba(255,255,255,.25)}
+.stats b{display:block;font-size:16px} .stats span{font-size:11px;color:#e2e8f0}
+.container{max-width:560px;margin:auto;padding:16px}
+.card{background:linear-gradient(180deg,#1e293b,#111827);padding:18px;border-radius:24px;margin-bottom:16px;border:1px solid rgba(255,255,255,.08);box-shadow:0 14px 35px rgba(0,0,0,.4);animation:fadeUp .5s ease both;transition:.3s}
+.card:hover{transform:translateY(-3px);box-shadow:0 20px 45px rgba(0,0,0,.55);border-color:rgba(250,204,21,.4)}
+.card h2,.card h3{margin:0 0 10px;font-weight:800}
+input,select{width:100%;padding:14px;margin:6px 0;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:#0f172a;color:#fff;font-size:15px;outline:none;transition:.25s}
+input:focus,select:focus{border-color:#facc15;box-shadow:0 0 0 4px rgba(250,204,21,.2);transform:scale(1.01)}
+button{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(90deg,#facc15,#f97316);color:#000;font-weight:800;cursor:pointer;margin-top:8px;font-size:15px;box-shadow:0 8px 20px rgba(249,115,22,.35);transition:.25s;position:relative;overflow:hidden}
+button::after{content:"";position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);transition:.5s}
+button:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 12px 28px rgba(249,115,22,.5)}
+button:hover::after{left:150%}
+button:active{transform:scale(.97)}
+button.green{background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff} button.red{background:#ef4444;color:#fff} button.gray{background:#334155;color:#fff;box-shadow:none} button.blue{background:linear-gradient(90deg,#3b82f6,#8b5cf6);color:#fff}
+.doc{background:rgba(255,255,255,.06);padding:13px;border-radius:16px;margin-top:10px;border:1px solid rgba(255,255,255,.06);transition:.25s;cursor:pointer}
+.doc:hover{transform:translateX(5px);background:rgba(255,255,255,.1);border-left:3px solid #facc15}
+.small{font-size:13px;color:#cbd5e1}
+.hidden{display:none}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;margin-right:6px}
+.dot.on{background:#22c55e;animation:pulseDot 1.5s infinite} .dot.off{background:#64748b}
+.online-box{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.35);border-radius:18px;padding:12px;margin-top:10px}
+.online-row{display:flex;align-items:center;padding:10px 6px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer;font-size:14px;border-radius:12px;transition:.25s}
+.online-row:hover{background:rgba(255,255,255,.1);transform:scale(1.02)}
+.online-row img{width:40px;height:40px;border-radius:50%;object-fit:cover;margin-right:10px;border:2px solid #22c55e;transition:.3s}
+.online-row:hover img{transform:scale(1.15) rotate(5deg)}
+.tabs{display:flex;gap:6px} .tabs button{margin:0;padding:11px} .tabs button.a{background:#22c55e;color:#fff}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:5px 0;scrollbar-width:none} .cat{white-space:nowrap;padding:9px 16px;border-radius:20px;background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,.12);font-size:13px;cursor:pointer;transition:.25s} .cat:hover{transform:translateY(-3px);border-color:#facc15} .cat.a{background:#facc15;color:#000;font-weight:800;border-color:#facc15;box-shadow:0 5px 15px rgba(250,204,21,.4)}
+.chat-box{height:330px;overflow-y:auto;background:#0b1120;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:82%;padding:11px 14px;border-radius:20px;font-size:14px;line-height:1.5;box-shadow:0 3px 10px rgba(0,0,0,.3);animation:fadeUp .3s ease both;transition:.2s} .msg:hover{transform:scale(1.02)} .msg.me{background:#dcf8c6;color:#111b21;margin-left:auto;border-bottom-right-radius:4px} .msg.ot{background:#202c33;color:#fff;margin-right:auto;border-bottom-left-radius:4px} .msg b{font-size:11px;display:block;color:#facc15} .msg.me b{color:#075e54}
+.chat-input{display:flex;gap:6px;margin-top:10px;align-items:center} .chat-input input{margin:0;border-radius:25px;padding:13px 16px} .chat-input button{width:54px;height:54px;border-radius:50%;margin:0;padding:0;font-size:20px;flex-shrink:0}
+.ai-box{height:330px;overflow-y:auto;background:#0b1120;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.ai-msg{padding:12px 14px;border-radius:18px;font-size:14px;max-width:92%;line-height:1.55;animation:fadeUp .3s ease both} .ai-user{background:linear-gradient(90deg,#3b82f6,#8b5cf6);margin-left:auto} .ai-bot{background:#202c33}
+.qa{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px} .qa button{width:auto;padding:9px 13px;font-size:12px;background:#334155;color:#fff;margin:0;box-shadow:none} .qa button:hover{background:#facc15;color:#000}
+.book{background:rgba(255,255,255,.06);border-radius:18px;padding:13px;margin-bottom:10px;border-left:4px solid #facc15;display:flex;gap:11px;align-items:center;transition:.3s;cursor:pointer} .book:hover{transform:translateY(-4px) scale(1.02);background:rgba(255,255,255,.1);box-shadow:0 12px 25px rgba(0,0,0,.4)} .book .cover{width:56px;height:72px;border-radius:10px;background:linear-gradient(135deg,#facc15,#ec4899);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;transition:.3s} .book:hover .cover{transform:rotate(-5deg) scale(1.1)} .book h3{margin:0;font-size:15px} .book a{display:block;text-align:center;background:#facc15;color:#000;font-weight:800;text-decoration:none;padding:10px;border-radius:10px;margin-top:8px;transition:.25s} .book a:hover{background:#fff;transform:scale(1.03)}
+.bn{position:fixed;bottom:0;left:0;right:0;background:rgba(15,23,42,.97);backdrop-filter:blur(15px);display:flex;padding:10px 0 14px;border-top:1px solid rgba(255,255,255,.1);z-index:20;overflow-x:auto;box-shadow:0 -8px 25px rgba(0,0,0,.5)}
+.bn div{text-align:center;font-size:11px;color:#94a3b8;flex:1;min-width:55px;cursor:pointer;transition:.25s;padding:4px;border-radius:12px} .bn div:hover{transform:translateY(-4px);color:#fff;background:rgba(255,255,255,.08)} .bn div.a{color:#facc15;font-weight:800;background:rgba(250,204,21,.12)} .bn span{font-size:23px;display:block;transition:.25s} .bn div:hover span{transform:scale(1.3) rotate(5deg)}
+.preview{width:100%;max-height:230px;object-fit:cover;border-radius:18px;margin-top:10px;display:none;border:2px solid #facc15;transition:.3s} .preview:hover{transform:scale(1.02)}
+.badge{background:#ef4444;color:#fff;font-size:10px;padding:2px 7px;border-radius:10px;margin-left:5px;animation:pulseDot 2s infinite}
+</style>
+</head>
+<body>
+<header>
+<img src="https://res.cloudinary.com/o9dtboxh/image/upload/w_200,h_200,c_fill,q_auto,f_jpg/v1796847826/IMG-20261209-WA0552.jpg">
+<h1>INSE FR ANG 🔥</h1>
+<div class="sub">✨ Plateforme Officielle • Apprends • Discute • Lis • Brille ✨</div>
+<div class="stats"><div><b>12+</b><span>📚 Livres</span></div><div><b>12</b><span>✍️ Poèmes</span></div><div><b><span id="statOnline">0</span></b><span>🟢 En ligne</span></div><div><b>100%</b><span>🎁 Gratuit</span></div></div>
+</header>
+<div class="container">
+<div id="authBox" class="card" style="text-align:center">
+<div style="font-size:54px;animation:float 3s infinite">🎓</div>
+<h2>Bienvenue sur INSE 🔥</h2><p class="small">La plateforme où tout le monde apprend ensemble.</p>
+<input id="nom" placeholder="✨ Ton prénom">
+<input id="numero" placeholder="📱 Ton numéro ex: 70737259">
+<input id="pass" type="password" placeholder="🔒 Mot de passe min 6">
+<input id="codeSecret" placeholder="🔑 Code secret">
+<button onclick="inscrire()">✨ Créer mon Compte</button>
+<button class="gray" onclick="connecter()">Se Connecter →</button>
+<p id="msg" style="color:#f87171"></p>
+<p class="small">Code secret : INSE2026 • Admin : 70737259</p>
+</div>
+<div id="dashBox" class="hidden">
+<div id="pHome">
+<div class="card"><h2>Salut, <span id="userName"></span> 👋</h2><p class="small"><span id="userNum"></span> • <span id="userRole"></span> <span class="badge">VÉRIFIÉ</span></p>
+<div class="online-box"><b>🟢 En ligne : <span id="onlineCount">0</span></b><p class="small">Pointe un nom, clique pour parler en privé, même l'Admin 💬</p><div id="onlineList">Chargement...</div></div>
+<button class="red" onclick="deconnecter()">Se Déconnecter</button></div>
+<div class="card"><h3>👥 Tous les membres</h3><div id="membresListAll"></div></div>
+<div id="adminBox" class="hidden card"><h3>🛡️ Admin - Validation</h3><div id="attenteList"></div></div>
+<div class="card"><h3>➕ Publier 📸</h3>
+<input type="file" id="fichier" onchange="apercuFichier()">
+<img id="previewImg" class="preview"><p id="previewNom" class="small"></p>
+<input id="titreDoc" placeholder="✍️ Titre de ta publication...">
+<button class="green" onclick="ajouterDoc()">🚀 Publier</button><progress id="prog" value="0" max="100" class="hidden" style="width:100%"></progress><p id="uploadMsg" class="small"></p></div>
+<div class="card"><h3>📂 Pour toi • Documents</h3>
+<input id="searchInput" placeholder="🔍 Chercher..." oninput="filtrer()">
+<div class="cats"><button class="cat a" id="catTOUT" onclick="setCat('TOUT')">Tout</button><button class="cat" id="catPDF" onclick="setCat('PDF')">📄 PDF</button><button class="cat" id="catVIDEO" onclick="setCat('VIDEO')">🎥 Vidéos</button><button class="cat" id="catPHOTO" onclick="setCat('PHOTO')">🖼️ Photos</button></div>
+<div id="docsList"></div></div>
+</div><div id="pChat" class="hidden"><div class="card"><h2>💬 Messagerie</h2>
+<div class="tabs"><button id="tabGroupe" class="a green" onclick="setChatMode('groupe')">👥 Groupe</button><button id="tabPrive" onclick="setChatMode('prive')">🔒 Privé</button></div>
+<div id="priveBox" class="hidden"><select id="priveTo" onchange="loadPrive()"></select><p class="small">Privé avec : <span id="priveNom"></span></p></div>
+<p class="small" id="chatHint">Groupe : tout le monde voit. Écris @IA pour l'IA.</p>
+<div class="online-box"><b>🟢 En ligne : <span id="onlineCountChat">0</span></b><div id="onlineNamesChat" style="font-size:13px"></div></div>
+<div class="chat-box" id="chatBox">Chargement...</div>
+<div class="chat-input"><input id="chatInput" placeholder="💬 Message..." onkeydown="if(event.key==='Enter')envoyerMessage()"><button class="green" onclick="envoyerMessage()">➤</button></div>
+<button class="gray" onclick="demanderIAgroupe()">🤖 Demander à l'IA dans le groupe</button>
+</div></div>
+<div id="pIA" class="hidden"><div class="card"><h2>🤖 IA INSE ✨ Ton Prof - Style Gemini</h2>
+<div class="ai-box" id="aiBox"><div class="ai-msg ai-bot"><b>IA :</b><br>Salut ! Je connais tout dans le monde, comme Gemini. Pose-moi : Senghor, Verbe être, Poème, Exercice, Universités Togo, ou n'importe quoi !</div></div>
+<div class="qa"><button onclick="askAI('Verbe être en anglais')">Verbe Être</button><button onclick="askAI('Qui est Senghor ?')">Senghor</button><button onclick="askAI('Un poème')">Poème</button><button onclick="askAI('Exercice')">Exercice</button><button onclick="askAI('Qui est le président du Togo ?')">Président Togo</button></div>
+<div class="chat-input"><input id="aiInput" placeholder="Pose ta question, n'importe quoi..." onkeydown="if(event.key==='Enter')envoyerIA()"><button class="blue" onclick="envoyerIA()">➤</button></div>
+</div></div>
+<div id="pUniv" class="hidden"><div class="card"><h2>🎓 Universités - 12</h2><input id="univSearch" placeholder="Chercher..." oninput="filtrerUniv()"><div class="cats"><button class="cat a" id="uTOUT" onclick="setUnivCat('TOUT')">Tout</button><button class="cat" id="uTOGO" onclick="setUnivCat('TOGO')">Togo</button><button class="cat" id="uFRANCE" onclick="setUnivCat('FRANCE')">France</button><button class="cat" id="uAFRIQUE" onclick="setUnivCat('AFRIQUE')">Afrique</button></div><div id="univList"></div></div></div>
+<div id="pBiblio" class="hidden"><div class="card"><h2>📚 Bibliothèque - 12</h2><input id="biblioSearch" placeholder="Chercher un livre..." oninput="filtrerBiblio()"><div class="cats"><button class="cat a" id="bTOUT" onclick="setBiblioCat('TOUT')">Tout</button><button class="cat" id="bANGLAIS" onclick="setBiblioCat('ANGLAIS')">Anglais</button><button class="cat" id="bFRANCAIS" onclick="setBiblioCat('FRANCAIS')">Français</button><button class="cat" id="bAFRIQUE" onclick="setBiblioCat('AFRIQUE')">Afrique</button><button class="cat" id="bDICTIONNAIRE" onclick="setBiblioCat('DICTIONNAIRE')">Dico</button></div><div id="biblioList"></div></div></div>
+<div id="pPoemes" class="hidden"><div class="card"><h2>✍️ Poèmes - 12</h2><input id="poemeSearch" placeholder="Chercher..." oninput="filtrerPoemes()"><div id="poemesList"></div></div></div>
+<div id="pEcrivains" class="hidden"><div class="card"><h2>🌍 Écrivains - 12</h2><input id="ecrivainSearch" placeholder="Chercher..." oninput="filtrerEcrivains()"><div class="cats"><button class="cat a" id="eTOUT" onclick="setEcrivainCat('TOUT')">Tous</button><button class="cat" id="eFRANCE" onclick="setEcrivainCat('FRANCE')">France</button><button class="cat" id="eAFRIQUE" onclick="setEcrivainCat('AFRIQUE')">Afrique</button><button class="cat" id="eTOGO" onclick="setEcrivainCat('TOGO')">Togo</button></div><div id="ecrivainsList"></div></div></div>
+<div id="pEditions" class="hidden"><div class="card"><h2>🏛️ Éditions - 12</h2><div id="editionsList"></div></div></div>
+</div>
+</div>
+<div class="bn" id="bottomNav" style="display:none">
+<div class="a" id="nHome" onclick="showPage('Home')"><span>🏠</span>Accueil</div>
+<div id="nChat" onclick="showPage('Chat')"><span>💬</span>Chat</div>
+<div id="nIA" onclick="showPage('IA')"><span>🤖</span>IA</div>
+<div id="nUniv" onclick="showPage('Univ')"><span>🎓</span>Univ</div>
+<div id="nBiblio" onclick="showPage('Biblio')"><span>📚</span>Biblio</div>
+<div id="nPoemes" onclick="showPage('Poemes')"><span>✍️</span>Poèmes</div>
+<div id="nEcrivains" onclick="showPage('Ecrivains')"><span>🌍</span>Écrivains</div>
+<div id="nEditions" onclick="showPage('Editions')"><span>🏛️</span>Éditions</div>
+</div>
