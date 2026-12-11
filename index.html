@@ -350,62 +350,7 @@ async function demanderIAgroupe(){
   await db.collection('messages').add({texte:'Question : '+q, auteur:currentUserDoc.nom, created:new Date().toISOString()});
   await db.collection('messages').add({texte:'🤖 IA : '+reponseIA(q), auteur:'IA INSE', created:new Date().toISOString()});
 }
-function reponseIA(q){
-  var orig=q; q=q.toLowerCase();
-  // --- SALUTATIONS ---
-  if(q.indexOf('bonjour')!==-1 || q.indexOf('salut')!==-1 || q.indexOf('hello')!==-1) return 'Bonjour ! Je suis l\'IA INSE. Pose-moi une question sur un écrivain, un poème, l\'anglais, une université, un livre.';
-  if(q.indexOf('comment')!==-1 && q.indexOf('vas')!==-1) return 'Je vais bien, merci ! Et toi ? Tu veux apprendre quoi aujourd\'hui ?';
-  if(q.indexOf('merci')!==-1) return 'De rien ! Tu veux une autre question ? Essaie : Verbe être, Senghor, Poème.';
-  if(q.indexOf('qui es')!==-1 || q.indexOf('tu es qui')!==-1) return 'Je suis l\'IA INSE, ton prof de Français et d\'Anglais. Je connais les écrivains, poèmes, livres, universités.';
-  // --- ECRIVAINS ---
-  if(q.indexOf('senghor')!==-1) return 'Senghor (1906-2001, Sénégal) : Poète, 1er Président du Sénégal de 1960 à 1980. Père de la Négritude. Livres : Chants d\'ombre, Femme noire, Hosties noires.';
-  if(q.indexOf('hugo')!==-1) return 'Victor Hugo (1802-1885, France) : Le plus grand écrivain français. Livres : Les Misérables, Notre-Dame de Paris, Demain dès l\'aube. Il a défendu les pauvres.';
-  if(q.indexOf('cesaire')!==-1 || q.indexOf('césaire')!==-1) return 'Aimé Césaire (1913-2008, Martinique) : Poète, père de la Négritude avec Senghor. Livre : Cahier d\'un retour au pays natal. Maire de Fort-de-France pendant 56 ans.';
-  if(q.indexOf('camara')!==-1 || q.indexOf('laye')!==-1) return 'Camara Laye (1928-1980, Guinée) : Auteur de L\'Enfant Noir (1953). Il raconte son enfance en Guinée, son père forgeron, sa mère. C\'est le livre africain le plus lu.';
-  if(q.indexOf('mariama')!==-1) return 'Mariama Bâ (1929-1981, Sénégal) : Auteure de Une si longue lettre (1979). Elle parle de la vie des femmes au Sénégal, du mariage, de la polygamie. Prix Noma.';
-  if(q.indexOf('moliere')!==-1 || q.indexOf('molière')!==-1) return 'Molière (1622-1673, France) : Roi du théâtre français. Pièces : L\'Avare, Tartuffe, Le Malade imaginaire. Il est mort sur scène en jouant.';
-  if(q.indexOf('fontaine')!==-1 || q.indexOf('la fontaine')!==-1) return 'La Fontaine (1621-1695, France) : Auteur des Fables. Ex : Le Corbeau et le Renard, La Cigale et la Fourmi. Il donne des leçons avec des animaux.';
-  if(q.indexOf('voltaire')!==-1) return 'Voltaire (1694-1778, France) : Philosophe, auteur de Candide. Il défendait la liberté, la tolérance, contre l\'injustice.';
-  if(q.indexOf('achebe')!==-1) return 'Chinua Achebe (1930-2013, Nigeria) : Auteur de Le Monde s\'effondre (1958). Il raconte l\'Afrique avant et pendant la colonisation. Plus de 20 millions d\'exemplaires vendus.';
-  if(q.indexOf('kourouma')!==-1) return 'Ahmadou Kourouma (1927-2003, Côte d\'Ivoire) : Auteur de Les Soleils des indépendances. Il critique les nouveaux chefs africains après l\'indépendance. Prix Renaudot.';
-  if(q.indexOf('ananou')!==-1) return 'David Ananou (1917-2000, Togo) : Instituteur à Lomé. Auteur de Le Fils du fétiche, le premier roman togolais célèbre.';
-  if(q.indexOf('tchak')!==-1) return 'Sami Tchak (né 1960, Togo) : Écrivain togolais, Prix Kourouma. Livre : Place des Fêtes.';
-  if(q.indexOf('efoui')!==-1) return 'Kossi Efoui (né 1962, Togo) : Écrivain et dramaturge togolais. Livre : La Polka.';
-  if(q.indexOf('ecrivain')!==-1) return 'Écrivains que je connais : Hugo, Molière, La Fontaine, Senghor, Césaire, Camara Laye, Mariama Bâ, Achebe, Kourouma, Ananou. Dis-moi un nom ! Ex : Qui est Senghor ?';
-  // --- POEMES ---
-  if(q.indexOf('poeme')!==-1 || q.indexOf('poème')!==-1 || q.indexOf('poesie')!==-1) return 'Poèmes que je connais : Demain dès l\'aube (Hugo), Femme noire (Senghor), Liberté (Éluard), Le Corbeau et le Renard (La Fontaine), Mon Togo. Va dans l\'onglet Poèmes pour les lire en entier.';
-  if(q.indexOf('demain')!==-1) return 'Demain dès l\'aube, de Victor Hugo : Il écrit ce poème pour sa fille Léopoldine morte noyée. Il dit : Demain, dès l\'aube, je partirai sur sa tombe.';
-  if(q.indexOf('libert')!==-1) return 'Liberté, de Paul Éluard : Poème écrit pendant la guerre. Il écrit le mot LIBERTÉ partout : sur ses cahiers, sur les murs, sur la nature.';
-  if(q.indexOf('femme noire')!==-1) return 'Femme noire, de Senghor : Il célèbre la beauté de la femme africaine. Pour lui, la femme noire est vie et beauté.';
-  // --- ANGLAIS ---
-  if(q.indexOf('être')!==-1 || q.indexOf('to be')!==-1) return 'TO BE = ÊTRE : I am (je suis), You are (tu es), He is / She is (il est / elle est), We are (nous sommes), You are (vous êtes), They are (ils sont). Ex : I am a student = Je suis un élève.';
-  if(q.indexOf('avoir')!==-1 || q.indexOf('to have')!==-1) return 'TO HAVE = AVOIR : I have, You have, He has, She has, We have, You have, They have. Attention : He / She / It prend HAS. Ex : He has a book = Il a un livre.';
-  if(q.indexOf('present')!==-1 || q.indexOf('présent')!==-1) return 'Présent simple en anglais : I speak, You speak, He speaks (on ajoute S avec He/She/It), We speak, They speak. Ex : She speaks French = Elle parle français.';
-  if(q.indexOf('futur')!==-1) return 'Futur en anglais : WILL + verbe. Ex : I will go = J\'irai. You will learn = Tu apprendras.';
-  if(q.indexOf('passe')!==-1 || q.indexOf('passé')!==-1) return 'Passé simple : Verbes réguliers + ED : I walked = J\'ai marché. Verbes irréguliers : go -> went, see -> saw, have -> had.';
-  if(q.indexOf('exercice')!==-1) return 'EXERCICE : Traduis en anglais : 1. Je suis un élève 2. Tu as un livre 3. Il est mon ami. Réponses : 1. I am a student 2. You have a book 3. He is my friend. Tu veux un autre exercice ? Dis : Encore un exercice.';
-  if(q.indexOf('encore')!==-1 && q.indexOf('exercice')!==-1) return 'EXERCICE 2 : Traduis : 1. Nous sommes à l\'école 2. Elle a une sœur. Réponses : 1. We are at school 2. She has a sister.';
-  if(q.indexOf('anglais')!==-1 || q.indexOf('english')!==-1) return 'Anglais : Pour apprendre, commence par TO BE (être) et TO HAVE (avoir). Va dans Bibliothèque, il y a English Grammar et Alice in Wonderland pour t\'entraîner.';
-  if(q.indexOf('traduis')!==-1 || q.indexOf('traduire')!==-1) return 'Dis-moi ce que tu veux traduire. Ex : Traduis Je suis un élève. Ou demande : Comment on dit Bonjour en anglais ? Réponse : Hello.';
-  if(q.indexOf('bonjour en anglais')!==-1) return 'Bonjour en anglais = Hello. Merci = Thank you. Au revoir = Goodbye. S\'il te plaît = Please.';
-  // --- UNIVERSITES / PAYS ---
-  if(q.indexOf('universite')!==-1 || q.indexOf('université')!==-1 || q.indexOf('togo')!==-1) return 'Universités au Togo : Université de Lomé (1970, la plus grande), Université de Kara (2004), UCAO Lomé. Va dans l\'onglet 🎓 Univ pour voir les 12 universités avec leurs sites.';
-  if(q.indexOf('france')!==-1) return 'Universités en France : Sorbonne Paris (1257), Paris-Saclay (N°1 sciences), Lyon, Bordeaux. Va dans Univ -> France.';
-  if(q.indexOf('senegal')!==-1 || q.indexOf('sénégal')!==-1) return 'Sénégal : Université Cheikh Anta Diop à Dakar, Université Gaston Berger à Saint-Louis. C\'est là que Senghor a étudié.';
-  if(q.indexOf('afrique')!==-1) return 'Afrique : Université de Lomé, de Kara, Cheikh Anta Diop (Dakar), Lagos (Nigeria), Abidjan (Côte d\'Ivoire). Va dans Univ -> Afrique.';
-  // --- LIVRES / BIBLIO ---
-  if(q.indexOf('livre')!==-1) return 'Livres que je connais : Le Petit Prince, Les Misérables, Candide, L\'Enfant Noir, Une si longue lettre, Alice in Wonderland, Romeo and Juliet. Va dans Bibliothèque pour les lire gratuit.';
-  if(q.indexOf('petit prince')!==-1) return 'Le Petit Prince, de Saint-Exupéry : Un petit prince venu d\'une autre planète. Il dit : On ne voit bien qu\'avec le cœur.';
-  if(q.indexOf('miserables')!==-1 || q.indexOf('misérables')!==-1) return 'Les Misérables, de Hugo : Jean Valjean, un pauvre qui vole un pain, puis devient bon. Cosette, Gavroche. C\'est l\'histoire de la justice et du pardon.';
-  if(q.indexOf('enfant noir')!==-1) return 'L\'Enfant Noir, de Camara Laye : Enfance en Guinée, son père forgeron, sa mère, son école. Le livre africain le plus lu.';
-  if(q.indexOf('dictionnaire')!==-1 || q.indexOf('dico')!==-1) return 'Dictionnaires : Va dans Bibliothèque -> Dico. Tu as Dictionnaire Fr-Ang et Larousse pour traduire et comprendre les mots.';
-  // --- HISTOIRE / CULTURE ---
-  if(q.indexOf('negritude')!==-1 || q.indexOf('négritude')!==-1) return 'Négritude : Mouvement créé par Senghor, Césaire et Damas vers 1930. Ils disaient : la culture noire est belle, il faut être fier d\'être noir.';
-  if(q.indexOf('independance')!==-1 || q.indexOf('indépendance')!==-1) return 'Indépendance du Togo : 27 avril 1960. Le Togo devient indépendant. Le Sénégal aussi en 1960, avec Senghor comme 1er Président.';
-  // --- REPONSE GENERALE ---
-  if(q.length>3) return 'Bonne question sur "'+orig+'" ! Voici ce que je sais : C\'est un sujet important en Français / Anglais. Essaie de préciser : Est-ce un écrivain, un poème, un verbe, une université, un livre ? Ex : Qui est Senghor ? / Verbe être / Poème / Universités au Togo.';
-  return 'Pose-moi une question ! Ex : Qui est Senghor ? / Verbe être / Un poème / Exercice / Universités au Togo / Livre.';
-}
+
 function askAI(q){ document.getElementById('aiInput').value=q; envoyerIA(); }
 function envoyerIA(){
   var i=document.getElementById('aiInput'); var q=i.value.trim(); if(!q) return;
