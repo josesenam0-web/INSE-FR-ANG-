@@ -350,7 +350,7 @@ async function demanderIAgroupe(){
   await db.collection('messages').add({texte:'Question : '+q, auteur:currentUserDoc.nom, created:new Date().toISOString()});
   await db.collection('messages').add({texte:'🤖 IA : '+reponseIA(q), auteur:'IA INSE', created:new Date().toISOString()});
 }
-var GEMINI_KEY = "COLLE_TA_CLE_ICI"; // <-- Mets ta clé Gemini ici
+var GEMINI_KEY = "AQ.Ab8RN6JvSuatfWguOmOuGSmcF3emiHGmMbnUs2YmHnwQo1X5HA"; // <-- Mets ta clé Gemini ici
 
 async function reponseIA_Gemini(question){
   try{
