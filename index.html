@@ -273,3 +273,212 @@ function filtrer(){
   h+='<div class="doc"><b>'+d.titre+'</b><br><span class="small">Par '+d.auteur+' - '+d.date+'</span><br><a href="'+corrigerLien(d.data)+'" target="_blank" style="color:#60a5fa">📥 Ouvrir</a></div>'; }
   document.getElementById('docsList').innerHTML=h||'Aucun document';
 }
+function isOnline(uid){ var p=onlineMap[uid]; if(!p) return false; return (Date.now()-p.lastSeen<120000); }
+async function updatePresence(){ if(!currentUserDoc) return; try{ await db.collection('presence').doc(currentUserDoc.uid).set({nom:currentUserDoc.nom, numero:currentUserDoc.numero, lastSeen:Date.now()}); }catch(e){} }
+function startPresence(){
+  if(presenceStarted) return; presenceStarted=true; updatePresence();
+  presenceTimer=setInterval(updatePresence, 20000);
+  db.collection('presence').onSnapshot(function(snap){
+    onlineMap={}; var online=[];
+    snap.forEach(function(d){ var p=d.data(); onlineMap[d.id]=p; if(Date.now()-p.lastSeen<120000){ online.push({uid:d.id, nom:p.nom, numero:p.numero}); } });
+    var h=''; var names=[];
+    for(var i=0;i<online.length;i++){ var isMe=currentUserDoc && online[i].numero===currentUserDoc.numero;
+      h+='<div class="online-row" onclick="parlerPrive(\''+online[i].uid+'\',\''+online[i].nom+'\')"><img src="https://i.pravatar.cc/100?u='+online[i].numero+'"><span class="dot on"></span><b>'+online[i].nom+'</b> - '+online[i].numero+(isMe?' (Toi)':'')+' 💬</div>'; names.push(online[i].nom); }
+    document.getElementById('onlineCount').innerText=online.length;
+    document.getElementById('onlineList').innerHTML=online.length?h:'Aucun en ligne';
+    document.getElementById('onlineCountChat').innerText=online.length;
+    document.getElementById('onlineNamesChat').innerText=names.join(', ')||'Aucun';
+    var stat=document.getElementById('statOnline'); if(stat) stat.innerText=online.length;
+    renderMembresAll();
+  });
+}
+function parlerPrive(uid,nom){
+  if(uid===currentUserDoc.uid){ alert('Cest toi !'); return; }
+  priveToId=uid; priveToNom=nom; setChatMode('prive'); showPage('Chat');
+  var sel=document.getElementById('priveTo');
+  for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value===uid) sel.selectedIndex=i; }
+  loadPrive();
+}
+function setChatMode(m){
+  chatMode=m;
+  document.getElementById('tabGroupe').classList.toggle('a', m==='groupe');
+  document.getElementById('tabPrive').classList.toggle('a', m==='prive');
+  document.getElementById('priveBox').classList.toggle('hidden', m!=='prive');
+  document.getElementById('chatHint').innerText = m==='groupe' ? 'Groupe : tout le monde voit. Écris @IA pour le Prof.' : 'Privé : seul toi et '+priveToNom+' voyez.';
+  if(m==='groupe') startChat(); else loadPrive();
+}
+async function loadMembersForPrive(){
+  var s=await db.collection('users').where('statut','==','valide').get();
+  allMembers=[]; s.forEach(function(d){ var u=d.data(); if(d.id!==currentUserDoc.uid) allMembers.push({uid:d.id, nom:u.nom, numero:u.numero}); });
+  var sel=document.getElementById('priveTo'); sel.innerHTML='';
+  if(!allMembers.length){ sel.innerHTML='<option>Aucun membre</option>'; return; }
+  for(var i=0;i<allMembers.length;i++){ sel.innerHTML+='<option value="'+allMembers[i].uid+'">'+allMembers[i].nom+' - '+allMembers[i].numero+'</option>'; }
+  if(!priveToId && allMembers.length){ priveToId=allMembers[0].uid; priveToNom=allMembers[0].nom; }
+  document.getElementById('priveNom').innerText=priveToNom;
+  renderMembresAll();
+}
+function renderMembresAll(){
+  var h='<p class="small">Total : '+(allMembers.length+1)+' membres</p>';
+  var meOn=isOnline(currentUserDoc.uid);
+  h+='<div class="doc"><span class="dot '+(meOn?'on':'off')+'"></span>👤 '+currentUserDoc.nom+' (Toi) '+(currentUserDoc.numero===ADMIN_NUM?'ADMIN':'')+'</div>';
+  for(var i=0;i<allMembers.length;i++){ var m=allMembers[i]; var on=isOnline(m.uid);
+    h+='<div class="doc" onclick="parlerPrive(\''+m.uid+'\',\''+m.nom+'\')" style="cursor:pointer"><span class="dot '+(on?'on':'off')+'"></span>👤 '+m.nom+' - '+m.numero+' '+(m.numero===ADMIN_NUM?'ADMIN':'')+' <span class="small">'+(on?'🟢 En ligne - Clique pour parler':'⚫ Hors ligne')+'</span></div>'; }
+  document.getElementById('membresListAll').innerHTML=h;
+}
+function loadPrive(){
+  var sel=document.getElementById('priveTo');
+  if(sel && sel.value){ priveToId=sel.value; priveToNom=sel.options[sel.selectedIndex].text; }
+  document.getElementById('priveNom').innerText=priveToNom;
+  startPrive();
+}
+function convoId(a,b){ return a<b ? a+'_'+b : b+'_'+a; }
+function startPrive(){
+  if(!priveToId) return;
+  var cid=convoId(currentUserDoc.uid, priveToId);
+  db.collection('prive').where('convo','==',cid).orderBy('created','asc').limit(100).onSnapshot(function(snap){
+    var box=document.getElementById('chatBox'); box.innerHTML='';
+    if(snap.empty){ box.innerHTML='Aucun message privé avec '+priveToNom; return; }
+    snap.forEach(function(d){ var m=d.data(); var me=m.from===currentUserDoc.uid; box.innerHTML+='<div class="msg '+(me?'me':'ot')+'"><b>'+(me?'Toi':m.auteur)+'</b>'+m.texte+'<span style="font-size:10px;opacity:.6;display:block;text-align:right">✓✓</span></div>'; });
+    box.scrollTop=box.scrollHeight;
+  });
+}
+function startChat(){
+  if(chatStarted) return; chatStarted=true;
+  db.collection('messages').orderBy('created','asc').limit(100).onSnapshot(function(snap){
+    if(chatMode!=='groupe') return;
+    var box=document.getElementById('chatBox'); box.innerHTML='';
+    if(snap.empty){ box.innerHTML='Aucun message. Sois le premier !'; return; }
+    snap.forEach(function(d){ var m=d.data(); var me=currentUserDoc && m.auteur===currentUserDoc.nom; box.innerHTML+='<div class="msg '+(me?'me':'ot')+'"><b>'+(me?'Toi':m.auteur)+'</b>'+m.texte+'<span style="font-size:10px;opacity:.6;display:block;text-align:right">✓✓</span></div>'; });
+    box.scrollTop=box.scrollHeight;
+  });
+}
+async function envoyerMessage(){
+  var inp=document.getElementById('chatInput'); var txt=inp.value.trim(); if(!txt) return;
+  if(chatMode==='prive'){
+    if(!priveToId){ alert('Choisis un membre'); return; }
+    await db.collection('prive').add({convo:convoId(currentUserDoc.uid, priveToId), from:currentUserDoc.uid, to:priveToId, texte:txt, auteur:currentUserDoc.nom, created:new Date().toISOString()});
+    inp.value=''; return;
+  }
+  var isIA=txt.toLowerCase().indexOf('@ia')===0;
+  await db.collection('messages').add({texte:txt, auteur:currentUserDoc.nom, created:new Date().toISOString()});
+  inp.value='';
+  if(isIA){ var q=txt.replace(/@ia/i,'').trim(); var r=reponseIA_Meta(q); await db.collection('messages').add({texte:'🎓 Prof IA : '+r, auteur:'Prof IA INSE', created:new Date().toISOString()}); }
+}
+async function demanderIAgroupe(){
+  var q=prompt('Question au Prof IA dans le groupe ?'); if(!q) return;
+  await db.collection('messages').add({texte:'Question : '+q, auteur:currentUserDoc.nom, created:new Date().toISOString()});
+  var r=reponseIA_Meta(q);
+  await db.collection('messages').add({texte:'🎓 Prof IA : '+r, auteur:'Prof IA INSE', created:new Date().toISOString()});
+  }// --- IA EDUCATIVE COMME UN VRAI PROF ---
+function reponseIA_Meta(q){
+  var orig=q; q=q.toLowerCase();
+  function cours(matiere, titre, objectif, lecon, exemple, exercice, question){
+    return '📚 ' + matiere + ' | ' + titre + '\n\n🎯 OBJECTIF : ' + objectif + '\n\n📖 LEÇON :\n' + lecon + '\n\n✏️ EXEMPLE :\n' + exemple + '\n\n📝 EXERCICE :\n' + exercice + '\n\n👉 ' + question;
+  }
+  if(q.indexOf('bonjour')!==-1 || q.indexOf('salut')!==-1 || q.indexOf('hello')!==-1) return cours('ACCUEIL','Bienvenue en classe !','Te mettre à l\'aise pour apprendre.','Je suis ton prof IA, comme Meta AI, mais en version éducative. Ici, on apprend le Français, l\'Anglais, l\'histoire, la science, avec des leçons et des exercices.','Exemple de question : Qui est Senghor ? / Verbe être / Un poème','Essaie de poser une question : Qui est Senghor ?','Tu veux commencer par quelle matière ? Français, Anglais, Histoire ?');
+  if(q.indexOf('merci')!==-1) return cours('VIE DE CLASSE','De rien !','Savoir remercier.','En classe, on dit merci quand on a compris. C\'est très bien, tu es poli et tu progresses.','Exemple : Merci prof, j\'ai compris !','Dis : Merci, je veux un autre exercice.','On continue avec quelle leçon ?');
+  if(q.indexOf('qui es')!==-1) return cours('PRÉSENTATION','Qui suis-je ?','Te présenter ton prof.','Je suis l\'IA INSE, ton prof éducatif. Je suis comme Meta AI, mais je réponds toujours comme un prof : objectif, leçon, exemple, exercice.','Exemple : Si tu me demandes Verbe être, je te donne la leçon + l\'exercice.','Pose-moi : Verbe être','Quelle matière tu veux apprendre aujourd\'hui ?');
+  if(q.indexOf('senghor')!==-1) return cours('HISTOIRE / FRANÇAIS','Léopold Sédar Senghor','Connaître Senghor et la Négritude.','Senghor (1906-2001) est un poète sénégalais. Avec Césaire, il crée la Négritude en 1930 : être fier d\'être noir, fier de la culture africaine. Il devient 1er Président du Sénégal en 1960, jusqu\'en 1980. Ses livres : Chants d\'ombre, Femme noire. Il entre à l\'Académie Française.','Exemple : Femme noire = poème où il célèbre la beauté de la femme africaine.','Exercice : C\'est quoi la Négritude ? Réponse : Un mouvement pour être fier d\'être noir.','Tu veux la leçon sur la Négritude ? Dis : C\'est quoi la Négritude ?');
+  if(q.indexOf('hugo')!==-1) return cours('FRANÇAIS','Victor Hugo','Connaître Hugo et ses œuvres.','Hugo (1802-1885) est le plus grand écrivain français. Il défend les pauvres. Livres : Les Misérables (Jean Valjean, Cosette), Notre-Dame de Paris (Quasimodo), Demain dès l\'aube (poème pour sa fille Léopoldine morte noyée). Il meurt en 1885, 2 millions de personnes à son enterrement.','Exemple : Jean Valjean vole un pain parce qu\'il a faim, puis il devient bon. C\'est le pardon.','Exercice : Qui est Jean Valjean ? Réponse : Le héros des Misérables.','Tu veux la leçon sur Les Misérables ?');
+  if(q.indexOf('cesaire')!==-1 || q.indexOf('césaire')!==-1) return cours('FRANÇAIS','Aimé Césaire','Connaître Césaire et la Négritude.','Césaire (1913-2008) vient de Martinique. Avec Senghor, il crée la Négritude. Livre : Cahier d\'un retour au pays natal (1939). Il est maire de Fort-de-France pendant 56 ans. Il dit : il faut être fier d\'être noir.','Exemple : Ma négritude n\'est pas une pierre, c\'est une fierté.','Exercice : Qui a créé la Négritude ? Réponse : Senghor, Césaire, Damas.','Tu veux la leçon sur la Négritude ?');
+  if(q.indexOf('camara')!==-1 || q.indexOf('laye')!==-1) return cours('FRANÇAIS','Camara Laye','Connaître L\'Enfant Noir.','Camara Laye (1928-1980, Guinée) écrit L\'Enfant Noir en 1953. Il raconte son enfance : père forgeron, mère guérisseuse, école, village. C\'est le livre africain le plus lu.','Exemple : Son père fabrique des bijoux en or.','Exercice : C\'est quoi L\'Enfant Noir ? Réponse : L\'enfance de Camara Laye en Guinée.','Tu veux le résumé complet ?');
+  if(q.indexOf('mariama')!==-1) return cours('FRANÇAIS','Mariama Bâ','Connaître Une si longue lettre.','Mariama Bâ (1929-1981, Sénégal) écrit Une si longue lettre en 1979. Elle parle des femmes : mariage, polygamie. Ramatoulaye, son mari prend une 2ème femme plus jeune. Elle gagne le Prix Noma.','Exemple : Ramatoulaye est courageuse, elle élève ses enfants seule.','Exercice : C\'est quoi le thème du livre ? Réponse : La vie des femmes.','Tu veux l\'histoire de Ramatoulaye ?');
+  if(q.indexOf('moliere')!==-1 || q.indexOf('molière')!==-1) return cours('FRANÇAIS','Molière','Connaître le théâtre français.','Molière (1622-1673) est le roi du théâtre. Pièces : L\'Avare (Harpagon trop avare), Tartuffe (faux religieux), Le Malade imaginaire. Il meurt sur scène en 1673.','Exemple : Harpagon cache son argent et a peur qu\'on le vole.','Exercice : C\'est quoi L\'Avare ? Réponse : Un homme trop avare.','Tu veux la leçon sur L\'Avare ?');
+  if(q.indexOf('fontaine')!==-1) return cours('FRANÇAIS','La Fontaine','Connaître les Fables.','La Fontaine (1621-1695) écrit les Fables avec des animaux pour donner des leçons. Le Corbeau et le Renard : ne crois pas les flatteurs. La Cigale et la Fourmi : il faut travailler.','Exemple : Le Renard flatte le Corbeau pour qu\'il laisse tomber son fromage.','Exercice : Quelle est la leçon du Corbeau et le Renard ? Réponse : Ne crois pas les flatteurs.','Tu veux une autre fable ?');
+  if(q.indexOf('negritude')!==-1 || q.indexOf('négritude')!==-1) return cours('HISTOIRE','La Négritude','Comprendre la Négritude.','Mouvement créé vers 1930 à Paris par Senghor, Césaire, Damas. 3 idées : 1. La culture noire est belle 2. Être fier d\'être noir 3. Ne pas copier les Blancs. Grâce à eux, les Africains écrivent leurs propres livres avec fierté.','Exemple : Senghor écrit Femme noire pour célébrer la femme africaine.','Exercice : Qui a créé la Négritude ? Réponse : Senghor, Césaire, Damas.','Tu veux un poème de la Négritude ?');
+  if(q.indexOf('poeme')!==-1 || q.indexOf('poème')!==-1) return cours('FRANÇAIS','Les Poèmes','Connaître les poèmes.','Poèmes à connaître : Demain dès l\'aube (Hugo), Femme noire (Senghor), Liberté (Éluard), Le Corbeau et le Renard (La Fontaine), Mon Togo. Va dans l\'onglet Poèmes pour les lire.','Exemple : Demain dès l\'aube = Hugo va sur la tombe de sa fille.','Exercice : Qui a écrit Femme noire ? Réponse : Senghor.','Quel poème tu veux étudier ?');
+  if(q.indexOf('demain')!==-1) return cours('FRANÇAIS','Demain dès l\'aube','Comprendre ce poème.','Hugo écrit ce poème pour sa fille Léopoldine, morte noyée à 19 ans en 1843. Il dit : Demain, dès l\'aube, je partirai sur sa tombe. Il marche seul, dans la nature, pour aller la voir. C\'est l\'amour d\'un père.','Exemple : Demain, dès l\'aube, à l\'heure où blanchit la campagne, je partirai.','Exercice : Pour qui Hugo écrit ce poème ? Réponse : Pour sa fille Léopoldine.','Tu veux tout le poème ? Va dans Poèmes.');
+  if(q.indexOf('être')!==-1 || q.indexOf('to be')!==-1) return cours('ANGLAIS','Verbe ÊTRE - TO BE','Savoir conjuguer TO BE.','TO BE = ÊTRE. C\'est le verbe le plus important. I am = Je suis, You are = Tu es, He is / She is = Il est / Elle est, We are = Nous sommes, They are = Ils sont. Attention : on ne dit jamais I is, on dit I am.','Exemples : I am a student = Je suis un élève. She is my friend = Elle est mon amie.','Exercice : Traduis : Nous sommes à l\'école. Réponse : We are at school.','Tu as compris ? Dis : Exercice pour t\'entraîner.');
+  if(q.indexOf('avoir')!==-1) return cours('ANGLAIS','Verbe AVOIR - TO HAVE','Savoir conjuguer TO HAVE.','TO HAVE = AVOIR. I have = J\'ai, You have = Tu as, He has / She has = Il a / Elle a (HAS avec He/She), We have = Nous avons, They have = Ils ont. Erreur à éviter : He have = faux, He has = vrai.','Exemples : I have a book = J\'ai un livre. He has a sister = Il a une sœur.','Exercice : Traduis : Il a un frère. Réponse : He has a brother.','Tu veux un exercice sur TO HAVE ?');
+  if(q.indexOf('exercice')!==-1) return cours('ANGLAIS','Exercice','T\'entraîner en anglais.','Traduis en anglais : 1. Je suis un élève 2. Tu as un livre 3. Elle est mon amie 4. Nous sommes à l\'école.','Réponses : 1. I am a student 2. You have a book 3. She is my friend 4. We are at school.','Compte tes bonnes réponses sur 4. Dis-moi ton score.','Tu veux un exercice 2 plus difficile ? Dis : Encore un exercice.');
+  if(q.indexOf('encore')!==-1) return cours('ANGLAIS','Exercice 2','Progresser.','Traduis : 1. Ils sont contents 2. Il a un frère 3. Je suis heureux.','Réponses : 1. They are happy 2. He has a brother 3. I am happy.','Dis-moi ton score sur 3.','Tu veux un exercice 3 ?');
+  if(q.indexOf('anglais')!==-1) return cours('ANGLAIS','Comment apprendre l\'anglais ?','Savoir par où commencer.','Ordre pour bien apprendre : 1. TO BE et TO HAVE 2. Présent simple 3. Lire Alice in Wonderland 4. Parler 5 minutes par jour. Va dans Bibliothèque, English Grammar gratuit.','Exemple : I speak English = Je parle anglais.','Exercice : Dis en anglais : Je suis un élève. Réponse : I am a student.','On commence par TO BE ?');
+  if(q.indexOf('universite')!==-1 || q.indexOf('université')!==-1 || q.indexOf('togo')!==-1) return cours('ORIENTATION','Universités au Togo','Connaître les universités du Togo.','Au Togo : Université de Lomé (1970, plus grande, à Lomé, lettres, sciences, droit, médecine), Université de Kara (2004, 2ème, au nord), UCAO Lomé (privée catholique). Pour y aller, il faut le BAC, puis choisir ta filière. Va dans Univ pour voir les 12 avec leurs sites.','Exemple : Si tu aimes les lettres, va à Lomé, Faculté des Lettres.','Exercice : C\'est quoi la plus grande université du Togo ? Réponse : Université de Lomé.','Tu veux les universités en France ?');
+  if(q.indexOf('france')!==-1) return cours('ORIENTATION','Universités en France','Connaître les universités françaises.','France : Sorbonne Paris (1257, plus vieille, 800 ans), Paris-Saclay (N°1 sciences), Lyon, Bordeaux. Pour y aller : bon BAC + visa étudiant. Va dans Univ -> France.','Exemple : Sorbonne = là où les grands écrivains ont étudié.','Exercice : Quelle est la plus vieille université de France ? Réponse : Sorbonne.','Tu veux les universités au Sénégal ?');
+  if(q.indexOf('livre')!==-1) return cours('FRANÇAIS','Les Livres','Connaître les livres.','Livres à connaître : Le Petit Prince (On ne voit bien qu\'avec le cœur), Les Misérables (Hugo), Candide (Voltaire), L\'Enfant Noir (Camara Laye), Une si longue lettre (Mariama Bâ), Alice in Wonderland. Va dans Bibliothèque, lecture gratuite.','Exemple : Le Petit Prince dit : On ne voit bien qu\'avec le cœur.','Exercice : Qui a écrit Les Misérables ? Réponse : Hugo.','Quel livre tu veux étudier ?');
+  if(q.indexOf('miserables')!==-1 || q.indexOf('misérables')!==-1) return cours('FRANÇAIS','Les Misérables','Comprendre ce livre.','Hugo raconte : Jean Valjean vole un pain parce qu\'il a faim, va en prison 19 ans, puis devient bon grâce à un évêque. Il adopte Cosette, petite fille pauvre. Javert le poursuit. Gavroche meurt sur les barricades. Message : même après une erreur, on peut changer. C\'est le pardon.','Exemple : Jean Valjean devient maire et aide les pauvres.','Exercice : C\'est quoi le message des Misérables ? Réponse : Le pardon, on peut changer.','Tu veux l\'histoire de Cosette ?');
+  if(q.indexOf('foot')!==-1 || q.indexOf('football')!==-1) return cours('SPORT','Le Football','Connaître le football et ses valeurs.','Football = sport le plus aimé. Joueurs : Messi (Argentin, 8 Ballons d\'Or, champion du monde 2022), Ronaldo (Portugais, 5 Ballons d\'Or), Adebayor (Togolais, Arsenal, Real Madrid). Valeurs : travail, discipline, respect, esprit d\'équipe.','Exemple : Messi travaille tous les jours depuis petit.','Exercice : Qui est le joueur togolais le plus connu ? Réponse : Adebayor.','Tu es pour quelle équipe ?');
+  if(q.indexOf('science')!==-1 || q.indexOf('terre')!==-1 || q.indexOf('soleil')!==-1) return cours('SCIENCE','La Terre et le Soleil','Comprendre le système solaire.','La Terre tourne autour du Soleil en 365 jours = 1 année. La Terre tourne sur elle-même en 24h = jour et nuit. La Lune tourne autour de la Terre. L\'eau = H2O. La science = poser des questions et chercher des preuves.','Exemple : Quand il fait nuit au Togo, il fait jour en Amérique, parce que la Terre a tourné.','Exercice : En combien de jours la Terre fait le tour du Soleil ? Réponse : 365 jours.','Tu veux la leçon sur la photosynthèse ?');
+  if(q.indexOf('photosynthese')!==-1 || q.indexOf('photosynthèse')!==-1) return cours('SCIENCE','La Photosynthèse','Comprendre comment les plantes respirent.','Les plantes prennent : lumière du soleil + eau + CO2 (gaz qu\'on rejette). Elles fabriquent : sucre (leur nourriture) + oxygène (gaz qu\'on respire). Sans plantes, on ne pourrait pas respirer. Il faut planter des arbres.','Exemple : Un arbre, c\'est comme une usine qui fabrique de l\'oxygène.','Exercice : Qu\'est-ce que les plantes fabriquent ? Réponse : Du sucre et de l\'oxygène.','Tu veux une autre leçon de science ?');
+  if(q.indexOf('president')!==-1 || q.indexOf('président')!==-1) return cours('ÉDUCATION CIVIQUE','Le Président','Comprendre le rôle d\'un président.','Un président = chef d\'un pays, élu par le peuple. Au Togo : Faure Gnassingbé. Au Sénégal : Bassirou Diomaye Faye depuis 2024. En France : Emmanuel Macron. Pour devenir président, il faut être élu.','Exemple : Au Togo, les élections permettent au peuple de choisir.','Exercice : Qui est le président du Sénégal ? Réponse : Bassirou Diomaye Faye.','Tu veux la leçon sur le Togo ?');
+  if(q.length>3) return cours('QUESTION','Bonne question !','T\'aider à préciser ta question.','Tu me demandes : "' + orig + '". C\'est une bonne question, comme en classe. Pour que je te donne la leçon complète avec objectif, exemples et exercices, précise-moi : Est-ce un écrivain ? Un poème ? Un verbe ? Une université ? Un livre ? Du foot ? De la science ?','Exemple : Dis : Qui est Senghor ? / Verbe être / Poème / Universités au Togo.','Exercice : Repose ta question en précisant la matière.','Tu peux me reposer ta question en précisant ?');
+  return 'Pose-moi une question ! Ex : Qui est Senghor ? / Verbe être / Un poème / Exercice / Universités au Togo.';
+}
+function reponseIA(q){ return reponseIA_Meta(q); }
+function askAI(q){ document.getElementById('aiInput').value=q; envoyerIA(); }
+function envoyerIA(){
+  var i=document.getElementById('aiInput'); var q=i.value.trim(); if(!q) return;
+  var b=document.getElementById('aiBox'); b.innerHTML+='<div class="ai-msg ai-user">'+q+'</div>'; i.value=''; b.scrollTop=b.scrollHeight;
+  setTimeout(function(){ b.innerHTML+='<div class="ai-msg ai-bot"><b>🎓 Prof IA :</b><br>'+reponseIA_Meta(q)+'</div>'; b.scrollTop=b.scrollHeight; },400);
+}
+async function inscrire(){
+  var nom=document.getElementById('nom').value.trim(); var num=document.getElementById('numero').value.trim(); var pass=document.getElementById('pass').value.trim(); var code=document.getElementById('codeSecret').value.trim(); var msg=document.getElementById('msg');
+  if(!nom || !num || !pass){ msg.innerText='Remplis tout !'; return; }
+  if(pass.length<6){ msg.innerText='Mot de passe min 6'; return; }
+  if(code!==CODE_SECRET){ msg.innerText='Code faux ! Mets INSE2026'; return; }
+  try{
+    var cred=await auth.createUserWithEmailAndPassword(emailFromNum(num), pass);
+    var isAdmin=(num===ADMIN_NUM);
+    await db.collection('users').doc(cred.user.uid).set({nom:nom, numero:num, statut:isAdmin?'valide':'attente', created:new Date().toISOString()});
+    msg.style.color='#22c55e'; msg.innerText=isAdmin?'Compte Admin créé !':'Compte créé ! En attente.';
+    await auth.signOut();
+  }catch(e){ msg.innerText='Erreur : '+e.message; }
+}
+async function connecter(){
+  var num=document.getElementById('numero').value.trim(); var pass=document.getElementById('pass').value.trim(); var msg=document.getElementById('msg');
+  try{
+    var cred=await auth.signInWithEmailAndPassword(emailFromNum(num), pass);
+    var doc=await db.collection('users').doc(cred.user.uid).get();
+    if(!doc.exists){ msg.innerText='Compte introuvable'; return; }
+    if(doc.data().statut!=='valide'){ msg.innerText='En attente de validation par l\'Admin'; await auth.signOut(); return; }
+    currentUserDoc={uid:cred.user.uid, nom:doc.data().nom, numero:doc.data().numero};
+    afficher();
+  }catch(e){ msg.innerText='Numéro ou mot de passe faux'; }
+}
+async function afficher(){
+  if(!currentUserDoc) return;
+  document.getElementById('authBox').classList.add('hidden');
+  document.getElementById('dashBox').classList.remove('hidden');
+  document.getElementById('bottomNav').style.display='flex';
+  document.getElementById('userName').innerText=currentUserDoc.nom;
+  document.getElementById('userNum').innerText=currentUserDoc.numero;
+  document.getElementById('userRole').innerText=currentUserDoc.numero===ADMIN_NUM?'ADMIN':'MEMBRE';
+  if(currentUserDoc.numero===ADMIN_NUM){
+    document.getElementById('adminBox').classList.remove('hidden');
+    var s=await db.collection('users').where('statut','==','attente').get();
+    var h=s.empty?'Aucun en attente':''; s.forEach(function(d){ var u=d.data(); h+='<div class="doc">'+u.nom+' - '+u.numero+' <button class="green" onclick="valider(\''+d.id+'\')">Valider</button> <button class="red" onclick="refuser(\''+d.id+'\')">Refuser</button></div>'; });
+    document.getElementById('attenteList').innerHTML=h;
+  }
+  try{
+    var sd=await db.collection('docs').orderBy('created','desc').limit(100).get();
+    allDocs=[]; sd.forEach(function(d){ var x=d.data(); x.id=d.id; allDocs.push(x); }); filtrer();
+  }catch(e){ filtrer(); }
+  filtrerUniv(); filtrerBiblio(); filtrerPoemes(); filtrerEcrivains(); afficherEditions();
+  startPresence(); loadMembersForPrive();
+}
+async function valider(u){ await db.collection('users').doc(u).update({statut:'valide'}); alert('Validé !'); afficher(); }
+async function refuser(u){ await db.collection('users').doc(u).delete(); alert('Refusé'); afficher(); }
+async function deconnecter(){ try{ if(currentUserDoc) await db.collection('presence').doc(currentUserDoc.uid).delete(); }catch(e){} if(presenceTimer) clearInterval(presenceTimer); await auth.signOut(); location.reload(); }
+async function ajouterDoc(){
+  var f=document.getElementById('fichier').files[0]; var titre=document.getElementById('titreDoc').value.trim()||(f?f.name:'Document'); var msg=document.getElementById('uploadMsg'); var prog=document.getElementById('prog');
+  if(!f){ alert('Choisis un fichier !'); return; }
+  var tailleMo=(f.size/1024/1024).toFixed(1);
+  if(f.size>100*1024*1024){ alert('Trop gros ! Max 100 Méga'); return; }
+  msg.innerText='Envoi... '+tailleMo+' Méga'; prog.classList.remove('hidden'); prog.value=10;
+  try{
+    var form=new FormData(); form.append('file',f); form.append('upload_preset',UPLOAD_PRESET);
+    var lo=f.name.toLowerCase(); var isRaw=lo.endsWith('.pdf')||lo.endsWith('.doc')||lo.endsWith('.docx')||lo.endsWith('.zip');
+    var res=await fetch('https://api.cloudinary.com/v1_1/'+CLOUD_NAME+'/'+(isRaw?'raw':'auto')+'/upload',{method:'POST',body:form});
+    var js=await res.json();
+    if(!js.secure_url){ msg.innerText='Erreur Cloudinary : '+(js.error?js.error.message:'Vérifie preset inse-upload en Unsigned'); return; }
+    prog.value=90;
+    await db.collection('docs').add({titre:titre, auteur:currentUserDoc.nom, date:new Date().toLocaleDateString(), data:js.secure_url, taille:tailleMo+' Mega', created:new Date().toISOString()});
+    prog.value=100; msg.innerText='Envoyé !'; alert('Envoyé !'); afficher();
+  }catch(e){ msg.innerText='Erreur : '+e.message; }
+}
+auth.onAuthStateChanged(async function(u){
+  if(u){ var d=await db.collection('users').doc(u.uid).get(); if(d.exists() && d.data().statut==='valide'){ currentUserDoc={uid:u.uid, nom:d.data().nom, numero:d.data().numero}; afficher(); } }
+});
+</script>
+</body>
+</html>
