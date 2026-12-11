@@ -179,6 +179,114 @@ button {
 </style>
 </head>
 
+<script>
+// CONNEXION
+function seConnecter() {
+  const nom = document.getElementById("nom").value.trim();
+  const telephone = document.getElementById("telephone").value.trim();
+  const motdepasse = document.getElementById("motdepasse").value;
+  const message = document.getElementById("message");
+
+  if (!nom || !telephone || !motdepasse) {
+    message.textContent = "Remplis tous les champs.";
+    return;
+  }
+
+  if (motdepasse.length < 6) {
+    message.textContent = "6 caractères minimum pour le mot de passe.";
+    return;
+  }
+
+  localStorage.setItem("inse_nom", nom);
+  localStorage.setItem("inse_telephone", telephone);
+
+  afficherAccueil();
+}
+
+// AFFICHER L'ACCUEIL
+function afficherAccueil() {
+  const nom = localStorage.getItem("inse_nom");
+
+  document.getElementById("connexion").style.display = "none";
+  document.getElementById("accueil").style.display = "block";
+  document.getElementById("retour").style.display = "none";
+
+  document.querySelector(".bienvenue h2").textContent =
+    "Bienvenue " + nom + " 🔥";
+
+  document.getElementById("boutonDeconnexion").style.display = "block";
+}
+
+// RESTAURER LA SESSION
+window.addEventListener("load", function() {
+  if (localStorage.getItem("inse_nom")) {
+    afficherAccueil();
+  }
+});
+
+// DÉCONNEXION
+function seDeconnecter() {
+  localStorage.removeItem("inse_nom");
+  localStorage.removeItem("inse_telephone");
+  location.reload();
+}
+
+// ASSISTANT IA
+async function poserQuestion() {
+  const question = document.getElementById("question").value.trim();
+  const reponse = document.getElementById("reponse");
+
+  if (!question) {
+    reponse.textContent = "Écris une question.";
+    return;
+  }
+
+  reponse.textContent = "Je réfléchis...";
+
+  try {
+    const resultat = await fetch("/api/ia", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ question })
+    });
+
+    if (!resultat.ok) {
+      throw new Error("Erreur du serveur");
+    }
+
+    const data = await resultat.json();
+
+    reponse.textContent =
+      data.reponse || "Aucune réponse reçue.";
+
+  } catch (erreur) {
+    reponse.textContent =
+      "Le service IA n'est pas encore configuré.";
+  }
+}
+</script>
+
+<button
+  id="boutonDeconnexion"
+  class="deconnexion"
+  onclick="seDeconnecter()"
+  style="display:none;">
+  Se déconnecter
+</button>
+
+<style>
+.deconnexion {
+  display: block;
+  margin: 25px auto;
+  padding: 12px 20px;
+  background: #9b2929;
+  color: white;
+  border: none;
+  border-radius: 8px;
+}
+</style>
 <body>
 <!-- P6 : CONNEXION SIMPLE -->
 <script>
