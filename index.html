@@ -131,3 +131,145 @@ button.green{background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff} butto
 <div id="nEcrivains" onclick="showPage('Ecrivains')"><span>🌍</span>Écrivains</div>
 <div id="nEditions" onclick="showPage('Editions')"><span>🏛️</span>Éditions</div>
 </div>
+<script>
+var CODE_SECRET="INSE2026";
+var ADMIN_NUM="70737259";
+var CLOUD_NAME="o9dtboxh";
+var UPLOAD_PRESET="inse-upload";
+var firebaseConfig={apiKey:"AIzaSyB4Y31ltmQFmw9ZSrcftAv5puVX5CvLQqA",authDomain:"inse-fr-ang-d20d3.firebaseapp.com",projectId:"inse-fr-ang-d20d3",storageBucket:"inse-fr-ang-d20d3.firebasestorage.app",messagingSenderId:"1034560533477",appId:"1:1034560533477:web:5c2d5eee8472613317750c"};
+firebase.initializeApp(firebaseConfig);
+var auth=firebase.auth();
+var db=firebase.firestore();
+var currentUserDoc=null, allDocs=[], currentCat='TOUT', chatMode='groupe', priveToId=null, priveToNom='', allMembers=[], onlineMap={}, presenceTimer=null, chatStarted=false, presenceStarted=false;
+var bC='TOUT', eC='TOUT', uC='TOUT';
+var UNIV=[
+{n:"Université de Lomé",p:"TOGO",d:"1970. La plus grande du Togo.",l:"https://www.univ-lome.tg"},
+{n:"Université de Kara",p:"TOGO",d:"2004. 2ème du Togo.",l:"https://www.univ-kara.tg"},
+{n:"UCAO Lomé",p:"TOGO",d:"Université Catholique.",l:"https://www.ucao-uut.tg"},
+{n:"Cheikh Anta Diop",p:"AFRIQUE",d:"Dakar, Sénégal.",l:"https://www.ucad.sn"},
+{n:"Gaston Berger",p:"AFRIQUE",d:"Saint-Louis, Sénégal.",l:"https://www.ugb.sn"},
+{n:"Université d'Abidjan",p:"AFRIQUE",d:"Côte d'Ivoire.",l:"https://www.univ-fhb.edu.ci"},
+{n:"Université de Lagos",p:"AFRIQUE",d:"Nigeria.",l:"https://unilag.edu.ng"},
+{n:"Sorbonne Paris",p:"FRANCE",d:"1257. Plus vieille de France.",l:"https://www.sorbonne.fr"},
+{n:"Paris-Saclay",p:"FRANCE",d:"N°1 France sciences.",l:"https://www.universite-paris-saclay.fr"},
+{n:"Université de Lyon",p:"FRANCE",d:"Grande université.",l:"https://www.universite-lyon.fr"},
+{n:"Université de Bordeaux",p:"FRANCE",d:"1441. Sud-ouest.",l:"https://www.u-bordeaux.fr"},
+{n:"Université de Montréal",p:"FRANCE",d:"Canada francophone.",l:"https://www.umontreal.ca"}
+];
+var LV=[
+{t:"Le Petit Prince",c:"FRANCAIS",d:"Le conte le plus lu.",l:"https://www.gutenberg.org/files/2651/2651-h/2651-h.htm"},
+{t:"Les Misérables - Hugo",c:"FRANCAIS",d:"Jean Valjean.",l:"https://fr.wikisource.org/wiki/Les_Mis%C3%A9rables"},
+{t:"Candide - Voltaire",c:"FRANCAIS",d:"Conte philosophique.",l:"https://www.gutenberg.org/files/4650/4650-h/4650-h.htm"},
+{t:"L'Enfant Noir - Camara Laye",c:"AFRIQUE",d:"Enfance en Guinée.",l:"https://fr.wikipedia.org/wiki/L%27Enfant_noir"},
+{t:"Une si longue lettre - Mariama Bâ",c:"AFRIQUE",d:"Sénégal.",l:"https://fr.wikipedia.org/wiki/Une_si_longue_lettre"},
+{t:"English Grammar",c:"ANGLAIS",d:"Grammaire simple.",l:"https://www.gutenberg.org/browse/languages/en"},
+{t:"Alice in Wonderland",c:"ANGLAIS",d:"Pour apprendre l'anglais.",l:"https://www.gutenberg.org/files/11/11-h/11-h.htm"},
+{t:"Romeo and Juliet",c:"ANGLAIS",d:"Shakespeare.",l:"https://www.gutenberg.org/files/1112/1112-h/1112-h.htm"},
+{t:"Dictionnaire Fr-Ang",c:"DICTIONNAIRE",d:"Traduis les mots.",l:"https://fr.wiktionary.org/"},
+{t:"Dictionnaire Larousse",c:"DICTIONNAIRE",d:"Définitions.",l:"https://www.larousse.fr/dictionnaires/francais"},
+{t:"Contes d'Afrique",c:"AFRIQUE",d:"Contes Togo.",l:"https://fr.wikipedia.org/wiki/Conte_africain"},
+{t:"Poésies de Senghor",c:"AFRIQUE",d:"Négritude.",l:"https://fr.wikipedia.org/wiki/L%C3%A9opold_S%C3%A9dar_Senghor"}
+];
+var PM=[
+{t:"Demain, dès l'aube",a:"Victor Hugo",x:"Demain, dès l'aube, à l'heure où blanchit la campagne, Je partirai."},
+{t:"Joal",a:"Senghor",x:"Je me rappelle, Joal, la ville des souvenirs."},
+{t:"Liberté",a:"Paul Éluard",x:"Sur mes cahiers d'écolier J'écris ton nom LIBERTÉ."},
+{t:"Femme noire",a:"Senghor",x:"Femme nue, femme noire Vêtue de ta couleur qui est vie."},
+{t:"Le Corbeau et le Renard",a:"La Fontaine",x:"Maître Corbeau, sur un arbre perché, Tenait en son bec un fromage."},
+{t:"Mon Togo",a:"Poète Togolais",x:"Togo, mon pays, terre de mes ancêtres."},
+{t:"La Cigale et la Fourmi",a:"La Fontaine",x:"La Cigale, ayant chanté Tout l'été."},
+{t:"Ma Mère",a:"Poème Africain",x:"Maman, tu es ma lumière."},
+{t:"L'École",a:"Poème INSE",x:"L'école est ma deuxième maison."},
+{t:"La Mer",a:"Poème INSE",x:"La mer chante, la mer danse."},
+{t:"L'Afrique",a:"Poème INSE",x:"Afrique, terre de mes ancêtres."},
+{t:"L'Espoir",a:"Poème INSE",x:"L'espoir est une lumière."}
+];
+var EC=[
+{n:"Victor Hugo",p:"FRANCE",d:"1802-1885",txt:"Les Misérables."},
+{n:"Molière",p:"FRANCE",d:"1622-1673",txt:"L'Avare, Tartuffe."},
+{n:"La Fontaine",p:"FRANCE",d:"1621-1695",txt:"Fables."},
+{n:"Senghor",p:"AFRIQUE",d:"1906-2001 Sénégal",txt:"1er Président Sénégal."},
+{n:"Aimé Césaire",p:"AFRIQUE",d:"1913-2008",txt:"Cahier d'un retour."},
+{n:"Camara Laye",p:"AFRIQUE",d:"1928-1980 Guinée",txt:"L'Enfant Noir."},
+{n:"Mariama Bâ",p:"AFRIQUE",d:"1929-1981 Sénégal",txt:"Une si longue lettre."},
+{n:"Chinua Achebe",p:"AFRIQUE",d:"1930-2013 Nigeria",txt:"Le Monde s'effondre."},
+{n:"Ahmadou Kourouma",p:"AFRIQUE",d:"1927-2003 Côte d'Ivoire",txt:"Les Soleils."},
+{n:"David Ananou",p:"TOGO",d:"1917-2000 Togo",txt:"Le Fils du fétiche."},
+{n:"Sami Tchak",p:"TOGO",d:"Né 1960 Togo",txt:"Place des Fêtes."},
+{n:"Kossi Efoui",p:"TOGO",d:"Né 1962 Togo",txt:"La Polka."}
+];
+var ED=[
+{n:"Gallimard - France",d:"1911. Plus grande française."},
+{n:"Hachette - France",d:"1826. Scolaires."},
+{n:"Larousse - France",d:"1852. Dictionnaires."},
+{n:"Seuil - France",d:"1935. Auteurs africains."},
+{n:"Présence Africaine",d:"1947. Senghor, Césaire."},
+{n:"NEA - Sénégal",d:"1972. Scolaires Afrique."},
+{n:"L'Harmattan - France",d:"1975. Livres sur l'Afrique."},
+{n:"Éditions Haho - Togo",d:"Lomé. Auteurs togolais."},
+{n:"Continents - Togo",d:"Lomé. Littérature togolaise."},
+{n:"Graines de Pensées - Togo",d:"Lomé. Jeunesse."},
+{n:"Awoudy - Togo",d:"Lomé."},
+{n:"Éditions du Soleil",d:"Romans africains."}
+];
+function showPage(p){
+  var pages=['Home','Chat','IA','Univ','Biblio','Poemes','Ecrivains','Editions'];
+  for(var i=0;i<pages.length;i++){ document.getElementById('p'+pages[i]).classList.toggle('hidden', p!==pages[i]); }
+  var nav=document.querySelectorAll('.bn div');
+  for(var j=0;j<nav.length;j++){ nav[j].classList.remove('a'); }
+  document.getElementById('n'+p).classList.add('a');
+  window.scrollTo(0,0);
+  if(p==='Chat'){ startChat(); loadMembersForPrive(); }
+  if(p==='Univ') filtrerUniv();
+  if(p==='Biblio') filtrerBiblio();
+  if(p==='Poemes') filtrerPoemes();
+  if(p==='Ecrivains') filtrerEcrivains();
+  if(p==='Editions') afficherEditions();
+}
+function setUnivCat(c){ uC=c; var ids=['TOUT','TOGO','FRANCE','AFRIQUE']; for(var i=0;i<ids.length;i++){ document.getElementById('u'+ids[i]).classList.toggle('a', ids[i]===c); } filtrerUniv(); }
+function filtrerUniv(){
+  var q=(document.getElementById('univSearch').value||'').toLowerCase(); var h='';
+  for(var i=0;i<UNIV.length;i++){ var u=UNIV[i]; if(uC!=='TOUT' && u.p!==uC) continue; if(q && u.n.toLowerCase().indexOf(q)===-1) continue;
+  h+='<div class="book"><div class="cover">🎓</div><div><h3>'+u.n+'</h3><p class="small">'+u.d+'</p><a href="'+u.l+'" target="_blank">Visiter</a></div></div>'; }
+  document.getElementById('univList').innerHTML=h||'Aucune';
+}
+function setBiblioCat(c){ bC=c; var ids=['TOUT','ANGLAIS','FRANCAIS','AFRIQUE','DICTIONNAIRE']; for(var i=0;i<ids.length;i++){ document.getElementById('b'+ids[i]).classList.toggle('a', ids[i]===c); } filtrerBiblio(); }
+function filtrerBiblio(){
+  var q=(document.getElementById('biblioSearch').value||'').toLowerCase(); var h='';
+  for(var i=0;i<LV.length;i++){ var l=LV[i]; if(bC!=='TOUT' && l.c!==bC) continue; if(q && l.t.toLowerCase().indexOf(q)===-1) continue;
+  h+='<div class="book"><div class="cover">📚</div><div><h3>'+l.t+'</h3><p class="small">'+l.d+'</p><a href="'+l.l+'" target="_blank">Lire Gratuit</a></div></div>'; }
+  document.getElementById('biblioList').innerHTML=h||'Aucun livre';
+}
+function filtrerPoemes(){
+  var q=(document.getElementById('poemeSearch').value||'').toLowerCase(); var h='';
+  for(var i=0;i<PM.length;i++){ var p=PM[i]; if(q && p.t.toLowerCase().indexOf(q)===-1) continue;
+  h+='<div class="book"><div class="cover">✍️</div><div><h3>'+p.t+'</h3><p class="small">'+p.a+'</p><p><i>'+p.x+'</i></p></div></div>'; }
+  document.getElementById('poemesList').innerHTML=h;
+}
+function setEcrivainCat(c){ eC=c; var ids=['TOUT','FRANCE','AFRIQUE','TOGO']; for(var i=0;i<ids.length;i++){ document.getElementById('e'+ids[i]).classList.toggle('a', ids[i]===c); } filtrerEcrivains(); }
+function filtrerEcrivains(){
+  var q=(document.getElementById('ecrivainSearch').value||'').toLowerCase(); var h='';
+  for(var i=0;i<EC.length;i++){ var e=EC[i]; if(eC!=='TOUT' && e.p!==eC) continue; if(q && e.n.toLowerCase().indexOf(q)===-1) continue;
+  h+='<div class="book"><div class="cover">🌍</div><div><h3>'+e.n+'</h3><p class="small">'+e.d+' - '+e.p+'</p><p>'+e.txt+'</p></div></div>'; }
+  document.getElementById('ecrivainsList').innerHTML=h;
+}
+function afficherEditions(){
+  var h=''; for(var i=0;i<ED.length;i++){ h+='<div class="book"><div class="cover">🏛️</div><div><h3>'+ED[i].n+'</h3><p class="small">'+ED[i].d+'</p></div></div>'; }
+  document.getElementById('editionsList').innerHTML=h;
+}
+function apercuFichier(){
+  var f=document.getElementById('fichier').files[0]; var img=document.getElementById('previewImg'); var nom=document.getElementById('previewNom');
+  if(!f){ img.style.display='none'; nom.innerText=''; return; }
+  nom.innerText=f.name+' - '+(f.size/1024/1024).toFixed(1)+' Méga';
+  if(f.type.indexOf('image')!==-1){ var r=new FileReader(); r.onload=function(e){ img.src=e.target.result; img.style.display='block'; }; r.readAsDataURL(f); } else { img.style.display='none'; }
+}
+function emailFromNum(n){ return n+"@inse.local"; }
+function corrigerLien(u){ if(!u) return u; if(u.indexOf('.pdf')!==-1 || u.indexOf('.doc')!==-1 || u.indexOf('.zip')!==-1){ u=u.replace('/image/upload/','/raw/upload/'); } return u; }
+function typeOfDoc(t,u){ var s=(t||'').toLowerCase()+' '+(u||'').toLowerCase(); if(s.indexOf('pdf')!==-1) return 'PDF'; if(s.indexOf('mp4')!==-1 || s.indexOf('video')!==-1) return 'VIDEO'; if(s.indexOf('jpg')!==-1 || s.indexOf('png')!==-1 || s.indexOf('jpeg')!==-1) return 'PHOTO'; return 'PDF'; }
+function setCat(c){ currentCat=c; var ids=['TOUT','PDF','VIDEO','PHOTO']; for(var i=0;i<ids.length;i++){ document.getElementById('cat'+ids[i]).classList.toggle('a', ids[i]===c); } filtrer(); }
+function filtrer(){
+  var q=document.getElementById('searchInput').value.toLowerCase(); var h='';
+  for(var i=0;i<allDocs.length;i++){ var d=allDocs[i]; var ty=typeOfDoc(d.titre,d.data); if(currentCat!=='TOUT' && ty!==currentCat) continue; if(q && d.titre.toLowerCase().indexOf(q)===-1) continue;
+  h+='<div class="doc"><b>'+d.titre+'</b><br><span class="small">Par '+d.auteur+' - '+d.date+'</span><br><a href="'+corrigerLien(d.data)+'" target="_blank" style="color:#60a5fa">📥 Ouvrir</a></div>'; }
+  document.getElementById('docsList').innerHTML=h||'Aucun document';
+}
