@@ -180,6 +180,123 @@ button {
 </head>
 
 <body>
+<!-- P6 : CONNEXION SIMPLE -->
+<script>
+function seConnecter() {
+  const nom = document.getElementById("nom").value.trim();
+  const telephone = document.getElementById("telephone").value.trim();
+  const motdepasse = document.getElementById("motdepasse").value;
+
+  const message = document.getElementById("message");
+
+  if (!nom || !telephone || !motdepasse) {
+    message.textContent = "Remplis tous les champs.";
+    return;
+  }
+
+  if (motdepasse.length < 6) {
+    message.textContent = "Le mot de passe doit avoir 6 caractères minimum.";
+    return;
+  }
+
+  localStorage.setItem("inse_nom", nom);
+  localStorage.setItem("inse_telephone", telephone);
+
+  document.getElementById("connexion").style.display = "none";
+  document.getElementById("accueil").style.display = "block";
+
+  document.querySelector(".bienvenue h2").textContent =
+    "Bienvenue " + nom + " 🔥";
+}
+
+/* RESTAURER LA SESSION */
+window.addEventListener("load", function() {
+  const nom = localStorage.getItem("inse_nom");
+
+  if (nom) {
+    document.getElementById("connexion").style.display = "none";
+    document.getElementById("accueil").style.display = "block";
+
+    document.querySelector(".bienvenue h2").textContent =
+      "Bienvenue " + nom + " 🔥";
+  }
+});
+
+/* DÉCONNEXION */
+function seDeconnecter() {
+  localStorage.removeItem("inse_nom");
+  localStorage.removeItem("inse_telephone");
+  location.reload();
+}
+
+/* ASSISTANT IA */
+async function poserQuestion() {
+  const question = document.getElementById("question").value.trim();
+  const reponse = document.getElementById("reponse");
+
+  if (!question) {
+    reponse.textContent = "Écris d'abord ta question.";
+    return;
+  }
+
+  reponse.textContent = "L'assistant prépare sa réponse...";
+
+  try {
+    const resultat = await fetch("/api/ia", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ question })
+    });
+
+    if (!resultat.ok) {
+      throw new Error("Service indisponible");
+    }
+
+    const data = await resultat.json();
+    reponse.textContent = data.reponse;
+
+  } catch (erreur) {
+    reponse.textContent =
+      "L'assistant IA n'est pas encore connecté. Configure le serveur IA.";
+  }
+}
+</script>
+
+<!-- BOUTON DE DÉCONNEXION -->
+<style>
+  .deconnexion {
+    display: block;
+    margin: 25px auto;
+    padding: 12px 20px;
+    background: #9b2929;
+    color: white;
+    border: none;
+    border-radius: 8px;
+  }
+</style>
+
+<button class="deconnexion"
+  onclick="seDeconnecter()"
+  id="boutonDeconnexion"
+  style="display:none;">
+  Se déconnecter
+</button>
+
+<script>
+const bouton = document.getElementById("boutonDeconnexion");
+
+function actualiserBouton() {
+  bouton.style.display =
+    localStorage.getItem("inse_nom") ? "block" : "none";
+}
+
+actualiserBouton();
+
+window.addEventListener("load", actualiserBouton);
+</script>
+  
 
 <!-- P2 : EN-TÊTE -->
 <header class="header">
