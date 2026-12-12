@@ -1,5 +1,38 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><title>MEGA - 12000 Cours Lycée</title>
+<html lang="fr"><head><!-- MODIFICATION JAVASCRIPT -->
+<div style="text-align:center;padding:10px">
+<button class="btn" onclick="modeNuit()">🌙 Mode Nuit / ☀️ Mode Jour</button>
+<button class="btn btn2" onclick="hautPage()">⬆️ Remonter en haut</button>
+<button class="btn btn3" onclick="aleatoire()">🎲 Mot au hasard</button>
+</div>
+<p style="text-align:center" id="motHasard"></p>
+
+<script>
+// Mode Nuit - On / Off
+function modeNuit(){
+  document.body.classList.toggle('nuit');
+  let estNuit = document.body.classList.contains('nuit');
+  localStorage.setItem('nuit', estNuit ? 'oui' : 'non');
+  alert(estNuit ? '🌙 Mode Nuit activé' : '☀️ Mode Jour activé');
+}
+// Quand on rouvre le site, il se souvient du Mode Nuit
+if(localStorage.getItem('nuit')==='oui'){document.body.classList.add('nuit');}
+
+// Remonter en haut
+function hautPage(){window.scrollTo({top:0,behavior:'smooth'});}
+
+// Mot au hasard - Pour réviser
+function aleatoire(){
+  let mots=['Thèse = Thesis','Liberté = Freedom','Néanmoins = Nevertheless','Démocratie = Democracy','Métaphore = Metaphor','Convaincre = To convince','Environnement = Environment','Justice = Justice'];
+  let m = mots[Math.floor(Math.random()*mots.length)];
+  document.getElementById('motHasard').innerHTML='<b>🎲 Mot au hasard : '+m+'</b><br>Tu connais ce mot ?';
+}
+
+// Petit message de bienvenue
+let heure = new Date().getHours();
+if(heure < 12){console.log('Bonjour, bon matin !')}
+else{console.log('Bonjour, bon après-midi !')}
+</script><meta charset="UTF-8"><title>MEGA - 12000 Cours Lycée</title>
 <style>body{font-family:Arial;margin:0;background:#f2f4ff}header{background:#4a00e0;color:#fff;padding:18px;text-align:center;position:sticky;top:0}
 nav{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;background:#fff;padding:10px;position:sticky;top:72px}
 nav button{border:none;background:#eef2ff;padding:9px 11px;border-radius:20px;font-weight:bold;cursor:pointer}
