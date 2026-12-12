@@ -82,27 +82,25 @@ footer{text-align:center;color:#72849b;font-size:11px;padding:25px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 /*
- CONFIGURATION À FAIRE :
- 1) Remplace firebaseConfig par les paramètres de ton projet Firebase.
- 2) Remplace INVITE_CODE et ADMIN_UID après avoir configuré un vrai compte administrateur.
- 3) Active Authentication > Email/Password et crée la base Firestore.
- 4) Configure des règles Firestore côté serveur. Ne protège jamais l'administration
-    uniquement avec une condition JavaScript dans cette page.
- 5) Pour la présence la plus fiable, Firebase Realtime Database + onDisconnect est
-    préférable. Ici, la présence Firestore fonctionne par battement de cœur.
+
+/*
+  CONFIGURATION FIREBASE
 */
-const INVITE_CODE = "CHANGE-MOI-2026";
-const ADMIN_UID = "REMPLACE_PAR_UID_ADMIN";
+
+const INVITE_CODE = "INSE2026";
+const ADMIN_UID = "REPLACE_PAR_UID_ADMIN";
 const CLOUD_NAME = "o9dtboxh";
 const UPLOAD_PRESET = "inse-upload";
+
 const firebaseConfig = {
- apiKey:"REMPLACE_PAR_TON_API_KEY",
- authDomain:"REMPLACE_PAR_TON_PROJET.firebaseapp.com",
- projectId:"REMPLACE_PAR_TON_PROJET",
- storageBucket:"REMPLACE_PAR_TON_PROJET.firebasestorage.app",
- messagingSenderId:"REMPLACE_PAR_TON_SENDER_ID",
- appId:"REMPLACE_PAR_TON_APP_ID"
+  apiKey: "AIzaSyB4Y31ltmQFmw9ZSrcftAv5puVX5CvLQqA",
+  authDomain: "inse-fr-ang-d20d3.firebaseapp.com",
+  projectId: "inse-fr-ang-d20d3",
+  storageBucket: "inse-fr-ang-d20d3.firebasestorage.app",
+  messagingSenderId: "1034560533477",
+  appId: "1:1034560533477:web:5c2d5eee8472613317750c"
 };
+ 
 
 const $ = id => document.getElementById(id);
 let auth, db, me=null, stopMessages=null, stopUsers=null, heartbeat=null, cachedMessages=[];
