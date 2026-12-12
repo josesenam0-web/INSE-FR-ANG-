@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1224">
+<title>INSE FR ANG 🔥 — Apprendre, partager, progresser</title>
+
+<!-- Firebase 10 (compat) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<style>
+:root{--bg:#0b1224;--panel:#172238;--panel2:#101a2e;--gold:#facc15;--muted:#9aa9c1;--line:#2b3a55;--green:#22c55e;--red:#ef4444;--blue:#60a5fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f8fafc;font:15px Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+header{position:sticky;top:0;z-index:5;background:#111d33;border-bottom:1px solid var(--line);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:900;color:var(--gold);font-size:21px}.tagline{font-size:11px;color:var(--muted);margin-top:3px}
+.container{max-width:1100px;margin:auto;padding:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:14px}
+h1,h2,h3{margin-top:0}h2{font-size:20px}h3{font-size:16px}
+input,select,textarea{width:100%;background:var(--panel2);color:white;border:1px solid var(--line);padding:12px;border-radius:10px;margin:5px 0}
+textarea{min-height:90px;resize:vertical}
+button{border:0;border-radius:10px;padding:11px 14px;background:var(--gold);color:#172033;font-weight:bold;cursor:pointer;margin:4px 3px 4px 0}
+button.secondary{background:#334155;color:white}button.green{background:var(--green);color:#052e16}button.red{background:var(--red);color:white}button:disabled{opacity:.5;cursor:not-allowed}
+.small{font-size:12px;color:var(--muted)}.muted{color:var(--muted)}.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 12px}
+.tabs button{white-space:nowrap;background:#263650;color:#e2e8f0}.tabs button.active{background:var(--gold);color:#172033}
+.panel{display:none}.panel.active{display:block}
+.item{background:var(--panel2);border:1px solid var(--line);padding:12px;border-radius:11px;margin:9px 0;overflow-wrap:anywhere}
+.item a{color:var(--blue)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.row .fit{flex:0 0 auto}
+.badge{display:inline-block;background:#34445f;color:#dbeafe;padding:4px 8px;border-radius:20px;font-size:11px}
+.chat-layout{display:grid;grid-template-columns:minmax(180px, .8fr) minmax(0,2fr);gap:12px}
+.chat-list{max-height:440px;overflow:auto}.chat-window{min-height:360px;display:flex;flex-direction:column}
+.messages{flex:1;max-height:360px;overflow:auto;padding:5px}
+.bubble{max-width:85%;padding:10px 12px;border-radius:13px;margin:7px 0;background:#263650;overflow-wrap:anywhere}
+.bubble.mine{margin-left:auto;background:#244c43}.bubble .small{display:block;margin-top:5px}
+.chat-compose{display:flex;gap:7px;align-items:center}.chat-compose input{margin:0}
+progress{width:100%;accent-color:var(--gold)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:650px){.chat-layout{grid-template-columns:1fr}.chat-list{max-height:170px}.container{padding:10px}header{padding:11px}}
+
+
+/* ===== DESIGN PREMIUM : élégance, confort et responsive ===== */
+:root{--bg:#080f1f;--panel:#111e33;--panel2:#0c172a;--gold:#f6c945;--muted:#a8b5ca;--line:rgba(148,163,184,.19);--green:#35d08a;--red:#fb6574;--blue:#75b7ff;--shadow:0 18px 45px rgba(0,0,0,.22);--radius:18px}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.55;background:radial-gradient(ellipse at 12% 0%,rgba(37,99,235,.16),transparent 34%),radial-gradient(ellipse at 90% 12%,rgba(234,179,8,.10),transparent 28%),var(--bg);background-attachment:fixed;letter-spacing:.1px}
+header{background:rgba(12,23,42,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.13);padding:14px max(16px,calc((100vw - 1100px)/2))}
+.brand{font-size:clamp(20px,3vw,25px);letter-spacing:.5px;text-shadow:0 0 24px rgba(246,201,69,.18)}
+.tagline{letter-spacing:.5px}
+.header-actions{display:flex;align-items:center;gap:10px}.theme-toggle{width:42px;height:42px;padding:0;border-radius:50%;background:rgba(148,163,184,.13);border:1px solid var(--line);color:inherit;font-size:18px;margin:0}
+.container{max-width:1120px;padding:24px 18px 50px}
+.card{background:linear-gradient(145deg,rgba(24,39,63,.96),rgba(15,27,47,.96));border:1px solid var(--line);border-radius:var(--radius);padding:clamp(15px,2.5vw,22px);box-shadow:var(--shadow);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.card:hover{border-color:rgba(246,201,69,.28);box-shadow:0 22px 48px rgba(0,0,0,.27)}
+h2{font-size:clamp(19px,2.5vw,24px);letter-spacing:-.35px}h3{font-size:16px;letter-spacing:.05px}
+input,select,textarea{background:rgba(7,16,32,.78);border:1px solid var(--line);border-radius:12px;padding:13px 14px;transition:border-color .18s,box-shadow .18s,background .18s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,201,69,.13);background:rgba(7,16,32,.96)}
+button{border-radius:12px;padding:11px 16px;background:linear-gradient(135deg,#ffe27a,#eab308);box-shadow:0 5px 15px rgba(234,179,8,.12);transition:transform .18s,filter .18s,box-shadow .18s}
+button:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 9px 20px rgba(234,179,8,.18)}button:active{transform:translateY(0)}
+button.secondary{background:linear-gradient(135deg,#40536f,#293b56);box-shadow:none}button.green{background:linear-gradient(135deg,#4ade80,#16a34a);box-shadow:none}button.red{background:linear-gradient(135deg,#fb7185,#dc2626);box-shadow:none}
+.tabs{position:sticky;top:70px;z-index:4;padding:10px;margin:0 0 16px;background:rgba(8,15,31,.82);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:15px;scrollbar-width:thin}
+.tabs button{background:transparent;border:1px solid transparent;box-shadow:none;color:var(--muted);padding:10px 14px}.tabs button:hover{background:rgba(148,163,184,.1);color:white;transform:none}.tabs button.active{background:linear-gradient(135deg,#ffe27a,#eab308);color:#172033;border-color:transparent;box-shadow:0 5px 15px rgba(234,179,8,.15)}
+.item{background:linear-gradient(145deg,rgba(8,19,37,.9),rgba(14,28,48,.9));border:1px solid var(--line);border-radius:14px;padding:15px;transition:transform .2s,border-color .2s}
+.item:hover{transform:translateY(-2px);border-color:rgba(117,183,255,.32)}
+.badge{background:rgba(246,201,69,.12);color:#ffdf7c;border:1px solid rgba(246,201,69,.2);padding:5px 10px;font-weight:700;letter-spacing:.2px}
+.bubble{border:1px solid rgba(148,163,184,.13);border-radius:16px 16px 16px 5px;box-shadow:0 5px 15px rgba(0,0,0,.1)}.bubble.mine{border-radius:16px 16px 5px 16px;background:linear-gradient(135deg,#155e50,#17634e)}
+.messages{scroll-behavior:smooth}.chat-window{gap:10px}.chat-compose input{min-width:0}
+progress{height:9px;border-radius:99px;overflow:hidden}progress::-webkit-progress-bar{background:#26354d;border-radius:99px}progress::-webkit-progress-value{background:linear-gradient(90deg,#facc15,#22c55e);border-radius:99px}
+a{ text-underline-offset:3px }a:hover{color:#bfdbfe}
+footer{border-top:1px solid var(--line);margin-top:25px;letter-spacing:.3px}
+.panel.active{animation:panelIn .28s ease both}.reveal{animation:riseIn .45s ease both}
+@keyframes panelIn{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes riseIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+/* Thème clair optionnel */
+body.light-theme{--bg:#f1f5f9;--panel:#fff;--panel2:#f8fafc;--muted:#64748b;--line:rgba(51,65,85,.16);--shadow:0 14px 35px rgba(15,23,42,.08);color:#172033;background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.10),transparent 34%),#f1f5f9}
+body.light-theme header{background:rgba(255,255,255,.88)}body.light-theme .card{background:linear-gradient(145deg,#fff,#f8fafc)}body.light-theme input,body.light-theme select,body.light-theme textarea{background:#fff;color:#172033;border-color:#cbd5e1}body.light-theme .item{background:#f8fafc}body.light-theme .tabs{background:rgba(255,255,255,.9)}body.light-theme .tabs button{color:#475569}body.light-theme .tabs button.active{color:#172033}body.light-theme .bubble{background:#e2e8f0;color:#172033}body.light-theme .bubble.mine{background:#bbf7d0;color:#14532d}body.light-theme .small{color:#64748b}body.light-theme .muted{color:#64748b}body.light-theme .theme-toggle{color:#172033;background:#e2e8f0}
+@media(max-width:650px){.container{padding:13px 11px 35px}.tabs{top:64px;border-radius:12px;padding:7px}.tabs button{font-size:12px;padding:9px 11px}.header-actions{gap:6px}.header-actions .small{max-width:115px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card{border-radius:15px}.row{align-items:stretch}.row .fit{align-self:center}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+</style>
+</head>
+<body>
+<header>
+  <div><div class="brand">INSE FR ANG 🔥</div><div class="tagline">Apprendre • Communiquer • Réussir</div></div>
+  <div class="header-actions"><div id="headerUser" class="small">Espace éducatif</div><button id="themeToggle" class="theme-toggle" type="button" aria-label="Changer le thème" title="Changer le thème">☀️</button></div>
+</header>
+
+<main class="container">
+  <section id="authBox" class="card">
+    <h2>Bienvenue sur INSE FR ANG</h2>
+    <p class="muted">Connecte-toi ou crée ton compte pour accéder aux cours, à la bibliothèque et à la communauté.</p>
+    <div class="grid">
+      <div>
+        <h3>Créer un compte</h3>
+        <input id="regName" placeholder="Prénom ou pseudo">
+        <input id="regNumber" placeholder="Numéro (ex. 90000000)" inputmode="numeric">
+        <input id="regPassword" type="password" placeholder="Mot de passe (6 caractères minimum)">
+        <input id="regInvite" placeholder="Code d'inscription (facultatif)">
+        <button class="green" onclick="registerUser()">Créer mon compte</button>
+      </div>
+      <div>
+        <h3>Se connecter</h3>
+        <input id="loginNumber" placeholder="Numéro de téléphone" inputmode="numeric">
+        <input id="loginPassword" type="password" placeholder="Mot de passe">
+        <button onclick="loginUser()">Se connecter</button>
+      </div>
+    </div>
+    <p id="authMessage" class="small" aria-live="polite"></p>
+    <p class="small">Pour un vrai déploiement, active les règles de sécurité Firebase et configure les paramètres indiqués dans le code. Le code d'invitation ne doit pas servir de protection administrative côté navigateur.</p>
+  </section>
+
+  <section id="appBox" class="hidden">
+    <div class="card">
+      <div class="row">
+        <div><h2>Bonjour, <span id="welcomeName"></span> 👋</h2><div class="small">Compte : <span id="welcomeNumber"></span> · <span id="welcomeRole"></span></div></div>
+        <button class="secondary fit" onclick="logoutUser()">Déconnexion</button>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="Navigation">
+      <button class="active" data-tab="home" onclick="openTab('home',this)">Accueil</button>
+      <button data-tab="messages" onclick="openTab('messages',this)">Messagerie</button>
+      <button data-tab="library" onclick="openTab('library',this)">Bibliothèque</button>
+      <button data-tab="courses" onclick="openTab('courses',this)">Cours</button>
+      <button data-tab="share" onclick="openTab('share',this)">Partager</button>
+      <button data-tab="admin" id="adminTab" class="hidden" onclick="openTab('admin',this)">Administration</button>
+    </nav>
+
+    <section id="home" class="panel active">
+      <div class="grid">
+        <div class="card"><h3>💬 Communauté</h3><p class="small">Échange avec les autres membres, pose tes questions et travaille en groupe.</p><button onclick="openTab('messages',document.querySelector('[data-tab=messages]'))">Ouvrir la messagerie</button></div>
+        <div class="card"><h3>📚 Bibliothèque</h3><p class="small">Retrouve des textes, œuvres, poèmes, ressources de français et d'anglais.</p><button onclick="openTab('library',document.querySelector('[data-tab=library]'))">Explorer</button></div>
+        <div class="card"><h3>🎓 Formation</h3><p class="small">Consulte des cours, supports PDF, fichiers audio et vidéos pédagogiques.</p><button onclick="openTab('courses',document.querySelector('[data-tab=courses]'))">Étudier</button></div>
+      </div>
+      <div class="card"><h3>📌 Conseils</h3><ul class="small"><li>Respecte les autres membres.</li><li>Partage uniquement des documents que tu as le droit de diffuser.</li><li>Vérifie les sources et les auteurs des ressources pédagogiques.</li></ul></div>
+    </section>
+
+    <section id="messages" class="panel">
+      <div class="card">
+        <h2>💬 Messagerie des membres</h2>
+        <p class="small">Choisis un membre par son numéro. Les messages texte sont enregistrés dans Firestore. Les notes vocales sont enregistrées localement pendant l'enregistrement puis envoyées si le navigateur et le stockage configuré le permettent.</p>
+        <div class="chat-layout">
+          <div class="item">
+            <h3>Membres</h3>
+            <input id="memberSearch" placeholder="Rechercher un numéro" oninput="filterMembers()">
+            <div id="membersList" class="chat-list"><p class="small">Chargement des membres…</p></div>
+          </div>
+          <div class="item chat-window">
+            <div><b id="chatTitle">Sélectionne un membre</b><div class="small" id="chatStatus">Conversation privée</div></div>
+            <div id="messagesList" class="messages"><p class="small">Aucune conversation sélectionnée.</p></div>
+            <div class="chat-compose">
+              <input id="messageInput" placeholder="Écrire un message…" onkeydown="if(event.key==='Enter')sendMessage()">
+              <button class="fit" onclick="sendMessage()">Envoyer</button>
+            </div>
+            <div class="row">
+              <button class="secondary" id="recordBtn" onclick="toggleVoiceRecording()">🎙️ Enregistrer un vocal</button>
+              <button class="secondary" onclick="document.getElementById('chatFile').click()">📎 Fichier</button>
+              <input id="chatFile" type="file" class="hidden" accept="image/*,audio/*,video/*,.pdf,.doc,.docx" onchange="sendChatFile(this.files[0])">
+            </div>
+            <p id="voiceStatus" class="small"></p>
+            <div class="small">Appels audio/vidéo : cette version prépare l'espace de messagerie. Les appels en direct nécessitent un service de signalisation WebRTC sécurisé et des serveurs STUN/TURN correctement configurés ; ils ne sont pas activés dans ce fichier autonome.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="library" class="panel">
+      <div class="card">
+        <h2>📚 Bibliothèque numérique</h2>
+        <p class="small">Catalogue français et anglais : littérature, poésie, grammaire, linguistique, civilisation et ressources universitaires. Les ouvrages doivent être libres de droits ou publiés avec autorisation.</p>
+        <div class="row">
+          <input id="librarySearch" placeholder="Rechercher un titre, auteur ou thème…" oninput="renderLibrary()">
+          <select id="libraryLanguage" onchange="renderLibrary()"><option value="all">Toutes les langues</option><option value="Français">Français</option><option value="English">English</option><option value="Bilingue">Bilingue</option></select>
+        </div>
+        <div id="libraryList"></div>
+      </div>
+    </section>
+
+    <section id="courses" class="panel">
+      <div class="card">
+        <h2>🎓 Cours en ligne</h2>
+        <p class="small">Des parcours pour renforcer les compétences linguistiques et préparer les métiers de l'enseignement.</p>
+        <div class="row">
+          <select id="courseLevel" onchange="renderCourses()"><option value="all">Tous les niveaux</option><option>Secondaire</option><option>Licence 1</option><option>Licence 2</option><option>Licence 3</option><option>Master</option><option>Formation pédagogique</option></select>
+          <select id="courseLanguage" onchange="renderCourses()"><option value="all">Toutes les langues</option><option>Français</option><option>English</option><option>Bilingue</option></select>
+        </div>
+        <div id="coursesList"></div>
+      </div>
+    </section>
+
+    <section id="share" class="panel">
+      <div class="card">
+        <h2>⬆️ Partager une ressource</h2>
+        <p class="small">Ajoute un cours, un livre autorisé, un PDF, un audio ou une vidéo à la bibliothèque commune. Taille maximale par défaut : 100 Mo. Configure Cloudinary avant utilisation.</p>
+        <input id="resourceTitle" placeholder="Titre de la ressource">
+        <div class="row">
+          <select id="resourceType"><option value="PDF">Document PDF</option><option value="Audio">Audio / livre audio</option><option value="Vidéo">Vidéo de cours</option><option value="Livre">Livre / texte</option><option value="Cours">Cours</option></select>
+          <select id="resourceLanguage"><option>Français</option><option>English</option><option>Bilingue</option></select>
+        </div>
+        <input id="resourceAuthor" placeholder="Auteur / enseignant (facultatif)">
+        <textarea id="resourceDescription" placeholder="Description, niveau, matière, source ou droits d'utilisation"></textarea>
+        <input id="resourceFile" type="file" accept=".pdf,.epub,.mp3,.wav,.m4a,.mp4,.webm,.doc,.docx">
+        <button class="green" onclick="uploadResource()">Envoyer la ressource</button>
+        <progress id="uploadProgress" value="0" max="100" class="hidden"></progress>
+        <p id="uploadMessage" class="small"></p>
+      </div>
+      <div class="card"><h3>Ressources partagées récemment</h3><div id="recentResources"></div></div>
+    </section>
+
+    <section id="admin" class="panel">
+      <div class="card">
+        <h2>🛡️ Administration</h2>
+        <p class="small">La gestion des rôles doit être sécurisée côté serveur avec Firebase Admin / des règles Firestore. Ne te fie jamais à un simple numéro ou à une variable JavaScript pour accorder des droits.</p>
+        <div id="adminUsers"></div>
+      </div>
+    </section>
+  </section>
+</main>
+<footer>INSE FR ANG 🔥 · Plateforme éducative communautaire</footer>
+
+<script>
+/* ===================== CONFIGURATION À PERSONNALISER =====================
+   Remplace les valeurs Firebase si ton projet change.
+   Configure Cloudinary avec un preset UNSIGNED limité et des règles d'upload.
+   N'inscris jamais de clé privée ou de secret serveur dans ce fichier public.
+*/
+const firebaseConfig = {
+  apiKey: "AIzaSyB4Y31ltmQFmw9ZSrcftAv5puVX5CvLQqA",
+  authDomain: "inse-fr-ang-d20d3.firebaseapp.com",
+  projectId: "inse-fr-ang-d20d3",
+  storageBucket: "inse-fr-ang-d20d3.firebasestorage.app",
+  messagingSenderId: "1034560533477",
+  appId: "1:1034560533477:web:5c2d5eee8472613317750c"
+};
+const CLOUD_NAME = "o9dtboxh";
+const UPLOAD_PRESET = "inse-upload";
+const MAX_FILE_MB = 100;
+const ADMIN_NUMBERS = ["70737259"]; // À remplacer par une attribution de rôle sécurisée côté serveur.
+const INVITE_CODE = ""; // Facultatif : laisse vide pour désactiver le code d'invitation.
+const appReady = !!(firebaseConfig.apiKey && firebaseConfig.projectId);
+if (appReady && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth = appReady ? firebase.auth() : null;
+const db = appReady ? firebase.firestore() : null;
+let me = null, selectedMember = null, membersCache = [], unsubscribeMessages = null, mediaRecorder = null, voiceChunks = [];
+const $ = id => document.getElementById(id);
+const emailForNumber = n => String(n).replace(/\s/g,"") + "@inse.local";
+const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dateText = v => { try { return v?.toDate ? v.toDate().toLocaleString() : new Date(v).toLocaleString(); } catch { return ""; } };
+
+function authMsg(t,good=false){$("authMessage").style.color=good?"#86efac":"#fca5a5";$("authMessage").textContent=t;}
+async function registerUser(){
+  if(!auth){authMsg("Firebase n'est pas configuré.");return;}
+  const nom=$("regName").value.trim(), numero=$("regNumber").value.trim(), pass=$("regPassword").value;
+  const invite=$("regInvite").value.trim();
+  if(!nom||!numero||!pass){authMsg("Remplis le prénom, le numéro et le mot de passe.");return;}
+  if(pass.length<6){authMsg("Le mot de passe doit contenir au moins 6 caractères.");return;}
+  if(INVITE_CODE && invite!==INVITE_CODE){authMsg("Code d'inscription incorrect.");return;}
+  try{
+    const cred=await auth.createUserWithEmailAndPassword(emailForNumber(numero),pass);
+    const isAdmin=ADMIN_NUMBERS.includes(numero);
+    await db.collection("users").doc(cred.user.uid).set({
+      nom,numero,role:isAdmin?"admin":"member",statut:isAdmin?"valide":"attente",
+      created:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    await auth.signOut();
+    authMsg("Compte créé. Il doit être validé par un administrateur avant la connexion.",true);
+  }catch(e){authMsg("Erreur : "+e.message);}
+}
+async function loginUser(){
+  if(!auth){authMsg("Firebase n'est pas configuré.");return;}
+  const numero=$("loginNumber").value.trim(), pass=$("loginPassword").value;
+  if(!numero||!pass){authMsg("Entre ton numéro et ton mot de passe.");return;}
+  try{
+    await auth.signInWithEmailAndPassword(emailForNumber(numero),pass);
+  }catch(e){authMsg("Connexion impossible : vérifie ton numéro et ton mot de passe.");}
+}
+async function logoutUser(){if(auth)await auth.signOut();}
+async function onUser(user){
+  if(!user){me=null;$("authBox").classList.remove("hidden");$("appBox").classList.add("hidden");$("headerUser").textContent="Espace éducatif";return;}
+  try{
+    const snap=await db.collection("users").doc(user.uid).get();
+    if(!snap.exists){await auth.signOut();authMsg("Profil utilisateur introuvable.");return;}
+    const data=snap.data();
+    if(data.statut!=="valide"){await auth.signOut();authMsg("Ton compte est en attente de validation.");return;}
+    me={uid:user.uid,...data};
+    $("authBox").classList.add("hidden");$("appBox").classList.remove("hidden");
+    $("welcomeName").textContent=me.nom;$("welcomeNumber").textContent=me.numero;
+    $("welcomeRole").textContent=me.role==="admin"?"ADMINISTRATEUR":"MEMBRE";
+    $("headerUser").textContent=me.nom;
+    if(me.role==="admin"){$("adminTab").classList.remove("hidden");loadAdmin();}
+    loadMembers();loadResources();renderLibrary();renderCourses();
+  }catch(e){console.error(e);authMsg("Erreur de lecture du profil : "+e.message);}
+}
+if(auth)auth.onAuthStateChanged(onUser);else authMsg("Configure Firebase dans le code avant d'utiliser la plateforme.");
+
+function openTab(id,btn){
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+  $(id).classList.add("active");if(btn)btn.classList.add("active");
+}
+async function loadMembers(){
+  try{
+    const snap=await db.collection("users").where("statut","==","valide").limit(300).get();
+    membersCache=snap.docs.map(d=>({uid:d.id,...d.data()})).filter(u=>u.uid!==me.uid);
+    renderMembers();
+  }catch(e){$("membersList").innerHTML='<p class="small">Impossible de charger les membres. Vérifie les règles Firestore.</p>';}
+}
+function renderMembers(){
+  const q=$("memberSearch").value.trim().toLowerCase();
+  const list=membersCache.filter(u=>(u.nom||"").toLowerCase().includes(q)||(u.numero||"").includes(q));
+  $("membersList").innerHTML=list.length?list.map(u=>`<div class="item"><b>${esc(u.nom)}</b><div class="small">${esc(u.numero)}</div><button onclick="selectMember('${u.uid}')">Écrire</button></div>`).join(""):'<p class="small">Aucun membre trouvé.</p>';
+}
+function filterMembers(){renderMembers();}
+function conversationId(a,b){return [a,b].sort().join("_");}
+async function selectMember(uid){
+  selectedMember=membersCache.find(u=>u.uid===uid);if(!selectedMember)return;
+  $("chatTitle").textContent=selectedMember.nom;$("chatStatus").textContent="Conversation privée avec "+selectedMember.numero;
+  if(unsubscribeMessages)unsubscribeMessages();
+  $("messagesList").innerHTML='<p class="small">Chargement…</p>';
+  const cid=conversationId(me.uid,uid);
+  unsubscribeMessages=db.collection("conversations").doc(cid).collection("messages").orderBy("created","asc").limit(150).onSnapshot(snap=>{
+    $("messagesList").innerHTML="";
+    snap.forEach(d=>{
+      const m=d.data(), mine=m.sender===me.uid;
+      const body=m.kind==="text"?esc(m.text):m.kind==="file"?`<a href="${esc(m.url)}" target="_blank" rel="noopener">📎 ${esc(m.fileName||"Ouvrir le fichier")}</a>`:m.kind==="audio"?`<audio controls src="${esc(m.url)}"></audio>`:"Message";
+      $("messagesList").innerHTML+=`<div class="bubble ${mine?"mine":""}">${body}<span class="small">${mine?"Moi":esc(selectedMember.nom)} · ${dateText(m.created)}</span></div>`;
+    });
+    $("messagesList").scrollTop=$("messagesList").scrollHeight;
+  },e=>{$("messagesList").innerHTML='<p class="small">Erreur de lecture des messages. Vérifie les règles Firestore.</p>';console.error(e);});
+}
+async function sendMessage(){
+  if(!me||!selectedMember){alert("Sélectionne d'abord un membre.");return;}
+  const input=$("messageInput"),text=input.value.trim();if(!text)return;
+  const cid=conversationId(me.uid,selectedMember.uid);
+  try{
+    await db.collection("conversations").doc(cid).collection("messages").add({
+      sender:me.uid,receiver:selectedMember.uid,kind:"text",text,created:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    await db.collection("conversations").doc(cid).set({members:[me.uid,selectedMember.uid],lastMessage:text,updated:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    input.value="";
+  }catch(e){alert("Envoi impossible : "+e.message);}
+}
+async function uploadToCloudinary(file,resourceType="auto",onProgress){
+  const form=new FormData();form.append("file",file);form.append("upload_preset",UPLOAD_PRESET);
+  const xhr=new XMLHttpRequest();
+  const endpoint=`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${resourceType}/upload`;
+  return new Promise((resolve,reject)=>{
+    xhr.upload.onprogress=e=>{if(e.lengthComputable&&onProgress)onProgress(Math.round(e.loaded/e.total*100));};
+    xhr.onload=()=>{let data={};try{data=JSON.parse(xhr.responseText);}catch{};if(xhr.status>=200&&xhr.status<300&&data.secure_url)resolve(data);else reject(new Error(data.error?.message||"Échec de l'envoi Cloudinary."));};
+    xhr.onerror=()=>reject(new Error("Erreur réseau pendant l'envoi."));
+    xhr.open("POST",endpoint);xhr.send(form);
+  });
+}
+async function sendChatFile(file){
+  if(!file||!selectedMember){alert("Choisis une conversation et un fichier.");return;}
+  if(file.size>MAX_FILE_MB*1024*1024){alert("Fichier trop volumineux. Maximum : "+MAX_FILE_MB+" Mo.");return;}
+  $("voiceStatus").textContent="Envoi du fichier…";
+  try{
+    const type=file.type.startsWith("video/")?"video":file.type.startsWith("audio/")?"video":"auto";
+    const uploaded=await uploadToCloudinary(file,type);
+    const cid=conversationId(me.uid,selectedMember.uid);
+    await db.collection("conversations").doc(cid).collection("messages").add({
+      sender:me.uid,receiver:selectedMember.uid,kind:file.type.startsWith("audio/")?"audio":"file",
+      url:uploaded.secure_url,fileName:file.name,created:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    $("voiceStatus").textContent="Fichier envoyé.";
+  }catch(e){$("voiceStatus").textContent="Erreur : "+e.message;}
+}
+async function toggleVoiceRecording(){
+  if(!selectedMember){alert("Sélectionne un membre avant d'enregistrer.");return;}
+  if(mediaRecorder&&mediaRecorder.state==="recording"){mediaRecorder.stop();$("recordBtn").textContent="🎙️ Enregistrer un vocal";return;}
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){alert("L'enregistrement vocal n'est pas pris en charge par ce navigateur. Utilise une connexion HTTPS.");return;}
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    voiceChunks=[];
+    mediaRecorder=new MediaRecorder(stream);
+    mediaRecorder.ondataavailable=e=>{if(e.data.size)voiceChunks.push(e.data);};
+    mediaRecorder.onstop=async()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      const blob=new Blob(voiceChunks,{type:mediaRecorder.mimeType||"audio/webm"});
+      const ext=blob.type.includes("ogg")?"ogg":"webm";
+      const file=new File([blob],"message-vocal-"+Date.now()+"."+ext,{type:blob.type});
+      await sendChatFile(file);
+    };
+    mediaRecorder.start();$("recordBtn").textContent="⏹ Arrêter le vocal";$("voiceStatus").textContent="Enregistrement en cours…";
+  }catch(e){$("voiceStatus").textContent="Microphone inaccessible : "+e.message;}
+}
+
+/* Catalogue d'exemples : ajoute ensuite tes propres ressources autorisées dans Firestore. */
+const sampleLibrary=[
+ {title:"Les Fleurs du mal",author:"Charles Baudelaire",language:"Français",category:"Poésie",description:"Recueil de poésie. Vérifier l'édition et les droits de la version diffusée.",url:"https://fr.wikisource.org/wiki/Les_Fleurs_du_mal"},
+ {title:"Le Horla",author:"Guy de Maupassant",language:"Français",category:"Nouvelle",description:"Texte classique disponible sur Wikisource.",url:"https://fr.wikisource.org/wiki/Le_Horla"},
+ {title:"The Adventures of Sherlock Holmes",author:"Arthur Conan Doyle",language:"English",category:"Fiction",description:"Classic public-domain text; check the applicable edition.",url:"https://en.wikisource.org/wiki/The_Adventures_of_Sherlock_Holmes"},
+ {title:"Pride and Prejudice",author:"Jane Austen",language:"English",category:"Novel",description:"Classic public-domain text.",url:"https://www.gutenberg.org/ebooks/1342"},
+ {title:"Grammaire française",author:"Ressource pédagogique",language:"Français",category:"Grammaire",description:"Ajoute ici un cours ou un document dont tu disposes des droits.",url:""},
+ {title:"English Grammar",author:"Ressource pédagogique",language:"English",category:"Grammar",description:"Ajoute ici un cours ou un document dont tu disposes des droits.",url:""}
+];
+function renderLibrary(){
+  const q=($("librarySearch")?.value||"").toLowerCase(),lang=$("libraryLanguage")?.value||"all";
+  const list=sampleLibrary.filter(x=>(lang==="all"||x.language===lang)&&[x.title,x.author,x.category,x.description].join(" ").toLowerCase().includes(q));
+  $("libraryList").innerHTML=list.map(x=>`<div class="item"><span class="badge">${esc(x.language)} · ${esc(x.category)}</span><h3>${esc(x.title)}</h3><b>${esc(x.author)}</b><p class="small">${esc(x.description)}</p>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">Lire la ressource ↗</a>`:"<span class='small'>Ressource à ajouter par l'administrateur.</span>"}</div>`).join("")||'<p class="small">Aucun résultat.</p>';
+}
+const sampleCourses=[
+ {title:"Méthodologie de la dissertation",level:"Secondaire",language:"Français",desc:"Construire une problématique, organiser les arguments et rédiger une conclusion."},
+ {title:"Introduction à la littérature française",level:"Licence 1",language:"Français",desc:"Genres littéraires, mouvements et méthodes d'analyse."},
+ {title:"Linguistique générale",level:"Licence 2",language:"Français",desc:"Notions fondamentales de linguistique et analyse de la langue."},
+ {title:"English Grammar and Writing",level:"Licence 1",language:"English",desc:"Grammar, sentence structure, paragraphs and academic writing."},
+ {title:"British and American Civilisation",level:"Licence 2",language:"English",desc:"Historical and cultural foundations."},
+ {title:"Didactique des langues",level:"Formation pédagogique",language:"Bilingue",desc:"Préparer une séquence, définir des objectifs et évaluer les apprentissages."},
+ {title:"Analyse littéraire",level:"Licence 3",language:"Français",desc:"Outils d'analyse des textes narratifs, poétiques et théâtraux."},
+ {title:"Research Methods",level:"Master",language:"English",desc:"Research questions, literature review and academic methodology."}
+];
+function renderCourses(){
+  const level=$("courseLevel")?.value||"all",lang=$("courseLanguage")?.value||"all";
+  const list=sampleCourses.filter(x=>(level==="all"||x.level===level)&&(lang==="all"||x.language===lang));
+  $("coursesList").innerHTML=list.map(x=>`<div class="item"><span class="badge">${esc(x.level)} · ${esc(x.language)}</span><h3>${esc(x.title)}</h3><p class="small">${esc(x.desc)}</p><p class="small">Leçon de démonstration. L'administrateur peut joindre un PDF, un audio ou une vidéo depuis « Partager ».</p></div>`).join("");
+}
+async function uploadResource(){
+  const file=$("resourceFile").files[0],title=$("resourceTitle").value.trim();
+  if(!file||!title){$("uploadMessage").textContent="Indique un titre et choisis un fichier.";return;}
+  if(file.size>MAX_FILE_MB*1024*1024){$("uploadMessage").textContent="Fichier trop volumineux (maximum "+MAX_FILE_MB+" Mo).";return;}
+  if(!CLOUD_NAME||!UPLOAD_PRESET){$("uploadMessage").textContent="Configure Cloudinary dans le code.";return;}
+  const p=$("uploadProgress");p.classList.remove("hidden");p.value=0;$("uploadMessage").textContent="Envoi en cours…";
+  try{
+    const resourceType=file.type.startsWith("video/")?"video":file.type.startsWith("audio/")?"video":"auto";
+    const result=await uploadToCloudinary(file,resourceType,v=>p.value=v);
+    await db.collection("resources").add({
+      title,type:$("resourceType").value,language:$("resourceLanguage").value,
+      author:$("resourceAuthor").value.trim(),description:$("resourceDescription").value.trim(),
+      fileName:file.name,url:result.secure_url,format:result.format||"",
+      bytes:file.size,owner:me.uid,ownerName:me.nom,created:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    p.value=100;$("uploadMessage").textContent="Ressource publiée avec succès.";
+    $("resourceTitle").value="";$("resourceFile").value="";loadResources();
+  }catch(e){$("uploadMessage").textContent="Erreur : "+e.message;}
+}
+async function loadResources(){
+  try{
+    const snap=await db.collection("resources").orderBy("created","desc").limit(100).get();
+    $("recentResources").innerHTML=snap.empty?'<p class="small">Aucune ressource partagée.</p>':"";
+    snap.forEach(d=>{
+      const r=d.data();
+      $("recentResources").innerHTML+=`<div class="item"><span class="badge">${esc(r.type)} · ${esc(r.language)}</span><h3>${esc(r.title)}</h3><p class="small">Par ${esc(r.ownerName||"Membre")} · ${esc(r.fileName||"")}</p><p class="small">${esc(r.description||"")}</p><a href="${esc(r.url)}" target="_blank" rel="noopener">Ouvrir / télécharger ↗</a></div>`;
+    });
+  }catch(e){$("recentResources").innerHTML='<p class="small">Impossible de charger les ressources. Vérifie Firestore.</p>';}
+}
+async function loadAdmin(){
+  if(me?.role!=="admin")return;
+  try{
+    const snap=await db.collection("users").where("statut","==","attente").limit(100).get();
+    $("adminUsers").innerHTML=snap.empty?'<p class="small">Aucun compte en attente.</p>':"";
+    snap.forEach(d=>{
+      const u=d.data();
+      $("adminUsers").innerHTML+=`<div class="item"><b>${esc(u.nom)}</b> · ${esc(u.numero)}<br><button class="green" onclick="approveUser('${d.id}')">Valider</button><button class="red" onclick="rejectUser('${d.id}')">Refuser</button></div>`;
+    });
+  }catch(e){$("adminUsers").textContent="Accès administrateur refusé ou règles Firestore à configurer.";}
+}
+async function approveUser(uid){if(me?.role!=="admin")return alert("Accès refusé.");await db.collection("users").doc(uid).update({statut:"valide"});loadAdmin();loadMembers();}
+async function rejectUser(uid){if(me?.role!=="admin")return alert("Accès refusé.");if(confirm("Supprimer ce profil en attente ?")){await db.collection("users").doc(uid).delete();loadAdmin();}}
+
+
+/* ===== PETITES INTERACTIONS VISUELLES ===== */
+(function enhanceInterface(){
+  const init=()=>{
+    const toggle=document.getElementById('themeToggle');
+    if(toggle){
+      const saved=localStorage.getItem('inse-theme');
+      if(saved==='light')document.body.classList.add('light-theme');
+      toggle.textContent=document.body.classList.contains('light-theme')?'🌙':'☀️';
+      toggle.addEventListener('click',()=>{
+        document.body.classList.toggle('light-theme');
+        const light=document.body.classList.contains('light-theme');
+        localStorage.setItem('inse-theme',light?'light':'dark');
+        toggle.textContent=light?'🌙':'☀️';
+        toggle.title=light?'Activer le thème sombre':'Activer le thème clair';
+      });
+    }
+    // Animation douce des cartes, y compris celles ajoutées dynamiquement.
+    const reveal=(root)=>{
+      root.querySelectorAll?.('.card,.item').forEach(el=>{
+        if(el.dataset.revealReady)return;
+        el.dataset.revealReady='1';el.classList.add('reveal');
+      });
+    };
+    reveal(document);
+    const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
+      if(node.nodeType===1){if(node.matches?.('.card,.item')){node.classList.add('reveal');node.dataset.revealReady='1';}reveal(node);}
+    })));
+    observer.observe(document.body,{childList:true,subtree:true});
+    // Bouton retour en haut, utile sur les longues bibliothèques.
+    const topBtn=document.createElement('button');
+    topBtn.type='button';topBtn.textContent='↑';topBtn.setAttribute('aria-label','Retour en haut');
+    topBtn.style.cssText='position:fixed;right:17px;bottom:18px;z-index:8;width:44px;height:44px;border-radius:50%;padding:0;font-size:22px;display:none;box-shadow:0 8px 25px rgba(0,0,0,.3)';
+    topBtn.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));document.body.appendChild(topBtn);
+    window.addEventListener('scroll',()=>{topBtn.style.display=window.scrollY>350?'block':'none';},{passive:true});
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+
+</script>
+</body>
+</html>
