@@ -1,5 +1,23 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr"><style>
+/* --- MODIFICATION CSS --- */
+body{transition:0.3s}
+.card{transition:0.3s}
+.card:hover{transform:scale(1.01);box-shadow:0 4px 20px rgba(0,0,0,0.15)}
+.btn{transition:0.2s}
+.btn:hover{transform:scale(1.05);opacity:0.9}
+.lien:hover{background:#eef2ff}
+/* Mode Nuit */
+body.nuit{background:#111;color:#fff}
+body.nuit .card{background:#222;color:#fff}
+body.nuit .item{background:#333;color:#fff}
+body.nuit input, body.nuit select, body.nuit textarea{background:#333;color:#fff;border-color:#555}
+/* Animation quand on ouvre une page */
+.card{animation:entrer 0.4s}
+@keyframes entrer{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+/* Sur téléphone, plus grand */
+@media(max-width:600px){header h1{font-size:18px} .btn{width:100%;padding:12px}}
+</style>
 <head><a href="mega.html" style="display:block;background:#4a00e0;color:#fff;padding:14px;text-align:center;font-weight:bold">🌍 MEGA - 12 000 COURS - Clique ici</a>
   <a href="liens.html" style="display:block;background:#ff6d00;color:#fff;padding:14px;text-align:center;font-weight:bold;text-decoration:none">🔗 TOUS LES LIENS - Clique ici, tout est là</a>
 <meta charset="UTF-8">
